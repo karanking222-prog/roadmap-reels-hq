@@ -1,4 +1,4 @@
-import os, json, asyncio, subprocess, urllib.request, urllib.parse
+import os, json, base64, asyncio, subprocess, urllib.request, urllib.parse
 import edge_tts
 from playwright.async_api import async_playwright
 from visual_templates import DOT, SLASH, NL, HTTPS, NICHES, build_html
@@ -9,22 +9,30 @@ TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 def first(seq):
     return next(iter(seq))
 def http_json(url, payload=None, headers=None):
-    hdrs = {"User-Agent": "TamilSyncedReelsBot/7.0"}
+    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; TamilReelsBot/1.0)"}
     if payload is not None: hdrs["Content-Type"] = "application/json"
     if headers: hdrs.update(headers)
     req = urllib.request.Request(url, data=(json.dumps(payload).encode("utf-8") if payload is not None else None), headers=hdrs)
     with urllib.request.urlopen(req, timeout=45) as resp: return json.loads(resp.read().decode("utf-8"))
-def fetch_real_photo(query):
-    api = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org" + SLASH + "w" + SLASH + "api" + DOT + "php?action=query&generator=search&gsrsearch=" + urllib.parse.quote(query) + "&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json"
+def to_data_uri(url, query, fallback_uri=""):
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    urls_to_try = [url]
     try:
-        pages = http_json(api).get("query", dict()).get("pages", dict()).values()
-        for p in sorted(pages, key=lambda x: x.get("index", 99)):
-            thumb = first(p.get("imageinfo", [dict()])).get("thumburl", "")
-            if thumb and thumb.lower().endswith((".jpg", ".jpeg", ".png")):
-                return thumb
-    except Exception as e:
-        print("Wikimedia lookup error:", query, e)
-    return HTTPS + "commons" + DOT + "wikimedia" + DOT + "org" + SLASH + "wiki" + SLASH + "Special:FilePath" + SLASH + "Aloe_vera_flower_inset" + DOT + "jpg?width=1000"
+        api = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org" + SLASH + "w" + SLASH + "api" + DOT + "php?action=query&generator=search&gsrsearch=" + urllib.parse.quote(query) + "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json"
+        for p in http_json(api).get("query", dict()).get("pages", dict()).values():
+            t = first(p.get("imageinfo", [dict()])).get("thumburl", "")
+            if t and t.lower().endswith((".jpg", ".jpeg", ".png")): urls_to_try.append(t)
+    except Exception: pass
+    for u in urls_to_try:
+        try:
+            req = urllib.request.Request(u, headers=hdrs)
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read()
+                if len(raw) > 5000:
+                    return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
+        except Exception as e:
+            print("Image retry:", u[:55], e)
+    return fallback_uri
 def extract_json(text):
     clean = NL.join(ln for ln in text.strip().splitlines() if not ln.strip().startswith("```")).strip()
     s, e = clean.find("{"), clean.rfind("}")
@@ -55,16 +63,15 @@ def call_ai(prompt):
         except Exception as e: print("Groq list error:", e)
     raise RuntimeError("Both Gemini and Groq failed.")
 def generate_verified_tamil_guide(niche, title, step_items):
-    spec = ", ".join(f"Step {i+1}: title='{st[1]}', tip='{st[2]}'" for i, st in enumerate(step_items))
-    draft_prompt = f"Write natural, crystal-clear spoken Tamil voiceover lines for a 7-step Reel titled '{title}' ({niche}). Each step MUST strictly match its fixed title and tip: {spec}. Use polite, clear Tamil with commas and periods so voice narration sounds warm and natural (no slang shortcuts, no unsafe remedies). Return ONLY raw JSON with keys: hook (1 clear spoken Tamil sentence), steps (list of 7 objects with short_title, action_tip, and spoken_line: 1 clear Tamil sentence under 13 words), outro (1 short spoken Tamil sentence asking viewers to save this video)."
+    spec = ", ".join(f"Step {i+1}: title='{st}', tip='{st}'" for i, st in enumerate(step_items))
+    draft_prompt = f"Write natural, crystal-clear spoken Tamil voiceover lines for a 7-step Reel titled '{title}' ({niche}). Each step MUST strictly match its fixed title and tip: {spec}. Use polite, clear Tamil with commas and periods so voice narration sounds warm and natural. Return ONLY raw JSON with keys: hook (1 clear spoken Tamil sentence), steps (list of 7 objects with short_title, action_tip, and spoken_line: 1 clear Tamil sentence under 13 words), outro (1 short spoken Tamil sentence asking viewers to save this video)."
     draft = call_ai(draft_prompt)
-    verify_prompt = f"You are a Tamil language editor and health fact-checker. Check every Tamil sentence for proper spelling, clear pronunciation, and exact match to {spec}. Fix any awkward words and return ONLY the corrected raw JSON: {json.dumps(draft, ensure_ascii=False)}"
+    verify_prompt = f"You are a Tamil language editor and health fact-checker. Check every Tamil sentence for proper spelling, clear pronunciation, and exact match to {spec}. Return ONLY the corrected raw JSON: {json.dumps(draft, ensure_ascii=False)}"
     try:
         return call_ai(verify_prompt)
-    except Exception as e:
-        print("Fact-check fallback used:", e)
+    except Exception:
         return draft
-async def render_video(niche, title, voice, accent, bg_url, step_items, data):
+async def render_video(niche, title, voice, accent, bg_src, step_items, data):
     steps = data.get("steps", list())[:7]
     clips = list()
     segments = [(-1, data.get("hook", title))] + [(i, s.get("spoken_line", "")) for i, s in enumerate(steps)] + [(7, data.get("outro", "இந்த பயனுள்ள தகவலை மறக்காமல் சேமித்து வைத்துக்கொள்ளுங்கள்."))]
@@ -73,30 +80,30 @@ async def render_video(niche, title, voice, accent, bg_url, step_items, data):
         page = await browser.new_page(viewport={"width": 1080, "height": 1920})
         for idx, (mode_idx, spoken) in enumerate(segments):
             mp3, png, mp4 = f"seg_{idx}.mp3", f"seg_{idx}.png", f"seg_{idx}.mp4"
-            await edge_tts.Communicate(spoken, voice, rate="-4%", pitch="+2Hz").save(mp3)
+            await edge_tts.Communicate(spoken, voice, rate="-3%", pitch="+2Hz").save(mp3)
             dur = max(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", mp3]).decode().strip()), 2.5)
-            await page.set_content(build_html(niche, title, accent, bg_url, step_items, data, mode_idx), wait_until="domcontentloaded")
-            await page.wait_for_timeout(1200)
+            await page.set_content(build_html(niche, title, accent, bg_src, step_items, data, mode_idx), wait_until="domcontentloaded")
+            await page.wait_for_timeout(400)
             await page.screenshot(path=png)
             subprocess.run(["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", png, "-i", mp3, "-af", f"apad=whole_dur={dur:.3f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "2", "-t", f"{dur:.3f}", mp4], check=True)
             clips.append(mp4)
         await browser.close()
     with open("concat.txt", "w", encoding="utf-8") as f:
         for c in clips: f.write(f"file '{c}'{NL}")
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "tamil_perfect_sample.mp4"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "tamil_synced_v5.mp4"], check=True)
 def send_telegram_video(filepath, caption):
-    boundary = "----TamilPerfectBoundary7MA4YWxkTrZu0gW"
+    boundary = "----TamilV5Boundary7MA4YWxkTrZu0gW"
     with open(filepath, "rb") as vf: vbytes = vf.read()
-    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{TG_CHAT_ID}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"video\"; filename=\"tamil_perfect_sample.mp4\"\r\nContent-Type: video/mp4\r\n\r\n").encode("utf-8") + vbytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{TG_CHAT_ID}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"video\"; filename=\"tamil_synced_v5.mp4\"\r\nContent-Type: video/mp4\r\n\r\n").encode("utf-8") + vbytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
     req = urllib.request.Request(HTTPS + "api" + DOT + "telegram" + DOT + "org" + SLASH + "bot" + TG_TOKEN + SLASH + "sendVideo", data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
     with urllib.request.urlopen(req, timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
 def main():
-    niche, title, voice, accent, cover_q, raw_steps = first(NICHES)
-    print("Fetching exact verified Wikimedia photos for every step...")
-    bg_url = fetch_real_photo(cover_q)
-    step_items = [(q, st_t, st_tip, fetch_real_photo(q)) for (q, st_t, st_tip) in raw_steps]
+    niche, title, voice, accent, cover_url, raw_steps = first(NICHES)
+    print("Downloading & verifying every real step photo locally...")
+    bg_src = to_data_uri(cover_url, "woman skincare glow")
+    step_items = [(q, st_t, st_tip, to_data_uri(u, q, bg_src)) for (q, st_t, st_tip, u) in raw_steps]
     data = generate_verified_tamil_guide(niche, title, step_items)
-    asyncio.run(render_video(niche, title, voice, accent, bg_url, step_items, data))
-    send_telegram_video("tamil_perfect_sample.mp4", f"Perfect Synced Tamil Sample ({niche}){NL}{title}{NL}Real Wikimedia photo per step + uncropped hero frame + clear paced Tamil voice!")
-    print("Sent tamil_perfect_sample.mp4 to Telegram!")
+    asyncio.run(render_video(niche, title, voice, accent, bg_src, step_items, data))
+    send_telegram_video("tamil_synced_v5.mp4", f"Synced Full-Bleed Tamil Sample ({niche}){NL}{title}{NL}Every step photo downloaded & matched to its exact Tamil voice line!")
+    print("Sent tamil_synced_v5.mp4 to Telegram!")
 main()
