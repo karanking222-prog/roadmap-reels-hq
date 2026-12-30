@@ -6,6 +6,8 @@ GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 TG_TOKEN = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
+def first(seq):
+    return next(iter(seq))
 def http_json(url, payload=None, headers=None):
     hdrs = {"User-Agent": "TamilHealthReelsBot/5.0"}
     if payload is not None: hdrs["Content-Type"] = "application/json"
@@ -24,7 +26,9 @@ def call_ai(prompt):
             for m in models[:4]:
                 try:
                     res = http_json(HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com" + SLASH + "v1beta" + SLASH + "models" + SLASH + m + ":generateContent?key=" + GEMINI_KEY, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.65}})
-                    return extract_json(res["candidates"]["content"]["parts"]["text"])
+                    cand = first(res["candidates"])
+                    part = first(cand["content"]["parts"])
+                    return extract_json(part["text"])
                 except Exception as e: print(f"Gemini {m} error:", e)
         except Exception as e: print("Gemini list error:", e)
     if GROQ_KEY:
@@ -34,7 +38,8 @@ def call_ai(prompt):
             for m in models[:3]:
                 try:
                     res = http_json(HTTPS + "api" + DOT + "groq" + DOT + "com" + SLASH + "openai" + DOT + "v1" + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.65}, headers={"Authorization": "Bearer " + GROQ_KEY})
-                    return extract_json(res["choices"]["message"]["content"])
+                    choice = first(res["choices"])
+                    return extract_json(choice["message"]["content"])
                 except Exception as e: print(f"Groq {m} error:", e)
         except Exception as e: print("Groq list error:", e)
     raise RuntimeError("Both Gemini and Groq failed.")
@@ -74,7 +79,7 @@ def send_telegram_video(filepath, caption):
     req = urllib.request.Request(HTTPS + "api" + DOT + "telegram" + DOT + "org" + SLASH + "bot" + TG_TOKEN + SLASH + "sendVideo", data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
     with urllib.request.urlopen(req, timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
 def main():
-    niche, title, voice, accent, bg_url, step_imgs = NICHES
+    niche, title, voice, accent, bg_url, step_imgs = first(NICHES)
     print("Generating AI-fact-checked Tamil Natural Skincare sample...")
     data = generate_verified_tamil_guide(niche, title)
     asyncio.run(render_video(niche, title, voice, accent, bg_url, step_imgs, data))
