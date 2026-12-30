@@ -62,7 +62,7 @@ def build_html(niche, title, accent, soft_bg, bg_url, data, active_idx):
     steps = data.get("steps", list())[:7]
     dots = "".join(f'<span class="pdot" style="background:{accent if i <= active_idx else "rgba(255,255,255,0.28)"};width:{"54px" if i == active_idx else "22px"}"></span>' for i in range(len(steps)))
     if active_idx == -1:
-        icon_svg = ICONS[2].replace("ACC", accent)
+        icon_svg = ICONS[0].replace("ACC", accent)
         center = f'<div class="hero-intro"><div class="icon-ring" style="background:{soft_bg}">{icon_svg}</div><div class="kicker" style="color:{accent}">{niche.upper()}</div><h1 class="big-title">{title}</h1><p class="sub-hint">7 Visual Steps &bull; Watch in Order</p></div>'
         caption = data.get("hook", title)
     else:
