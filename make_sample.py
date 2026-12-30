@@ -71,3 +71,27 @@ async def render_video(niche, title, voice, accent, soft_bg, card_bg, txt_col, b
             mp3, png, mp4 = f"seg_{idx}.mp3", f"seg_{idx}.png", f"seg_{idx}.mp4"
             await edge_tts.Communicate(spoken, voice, rate="+8%").save(mp3)
             dur = max(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", mp3]).decode().strip()), 2.2)
+            await page.set_content(build_html(niche, title, accent, soft_bg, card_bg, txt_col, bg_url, data, step_idx))
+            await page.screenshot(path=png)
+            zoom_expr = "min(zoom+0.0012,1.12)" if idx % 2 == 0 else "max(1.12-0.0012*on,1.0)"
+            frames = int(dur * 30)
+            subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", png, "-i", mp3, "-vf", f"scale=1200:-1,zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", mp4], check=True)
+            clips.append(mp4)
+        await browser.close()
+    with open("concat.txt", "w", encoding="utf-8") as f:
+        for c in clips: f.write(f"file '{c}'{NL}")
+    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "creative_sample.mp4"], check=True)
+def send_telegram_video(filepath, caption):
+    boundary = "----CreativeBoundary7MA4YWxkTrZu0gW"
+    with open(filepath, "rb") as vf: vbytes = vf.read()
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{TG_CHAT_ID}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"video\"; filename=\"creative_sample.mp4\"\r\nContent-Type: video/mp4\r\n\r\n").encode("utf-8") + vbytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    req = urllib.request.Request(HTTPS + "api" + DOT + "telegram" + DOT + "org" + SLASH + "bot" + TG_TOKEN + SLASH + "sendVideo", data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req, timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
+def main():
+    niche, title, voice, accent, soft_bg, card_bg, txt_col, bg_url = NICHES[0]
+    print("Generating creative sample:", niche, "-", title)
+    data = generate_guide(niche, title)
+    asyncio.run(render_video(niche, title, voice, accent, soft_bg, card_bg, txt_col, bg_url, data))
+    send_telegram_video("creative_sample.mp4", f"Creative Editorial Sample ({niche}){NL}{title}{NL}With real skincare background, smooth motion, progress bar & synced narration!")
+    print("Sent creative_sample.mp4 to Telegram!")
+main()
