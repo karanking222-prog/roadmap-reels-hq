@@ -6,7 +6,7 @@ NICHES = [
     ("இயற்கை சரும பராமரிப்பு • Natural Skincare", "முகம் இயற்கையாக பொலிவு பெற 7 வழிமுறைகள்", "ta-IN-PallaviNeural", "#fb7185", PX + "3762466/pexels-photo-3762466" + TAIL, [
         ("Glass of clean drinking water", "தண்ணீர் குடியுங்கள்", "தினமும் 3 லிட்டர் தண்ணீர் குடிங்க", PX + "1458671/pexels-photo-1458671" + TAIL),
         ("Fresh carrots and healthy vegetables", "சத்தான உணவுகள்", "கேரட் மற்றும் ஆரஞ்சு சாப்பிடுங்க", PX + "1640777/pexels-photo-1640777" + TAIL),
-        ("Fresh green aloe vera leaves", "கற்றாழை ஜெல்", "இயற்கையான கற்றாழை ஜெல் தடவுங்க", PX + "4041392/pexels-photo-4041392" + TAIL),
+        ("Fresh green aloe vera leaves", "கற்றாழை ஜெல்", "இயற்கையான கற்றாழை ஜெல் தடவுங்க", PX + "3735657/pexels-photo-3735657" + TAIL),
         ("Woman washing face gently", "முகத்தைக் கழுவுதல்", "தினமும் முகத்தை மென்மையா கழுவுங்க", PX + "3762466/pexels-photo-3762466" + TAIL),
         ("Woman sleeping peacefully in bed", "ஆழ்ந்த உறக்கம்", "தினமும் 8 மணிநேரம் நல்ல தூக்கம்", PX + "935777/pexels-photo-935777" + TAIL),
         ("Sunscreen skincare protection", "சன்ஸ்கிரீன் அவசியம்", "வெயிலில் செல்லும்போது சன்ஸ்கிரீன்", PX + "3685530/pexels-photo-3685530" + TAIL),
