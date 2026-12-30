@@ -11,10 +11,10 @@ TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 DOT, SLASH, NL = chr(46), chr(47), chr(10)
 HTTPS = "https:" + SLASH + SLASH
 NICHES = [
-    ("Women's Skincare", "7-Step Clear Skin & Glow Routine in Exact Order", "7 steps • 35 tips • in order", "en-US-AvaNeural", "#f472b6"),
-    ("Fitness & Toning", "8-Week Home Fat-Loss & Strength Routine From Zero", "8 weeks • 40 moves • in order", "en-US-AndrewNeural", "#34d399"),
-    ("Education & Tech", "How I'd Learn Gen AI & Python in 2027 From Zero", "8 topics • 40 concepts • in order", "en-US-AndrewNeural", "#38bdf8"),
-    ("Personal Finance", "8-Step Salary Budget & Wealth Building Plan for 2027", "8 rules • 40 actions • in order", "en-US-AvaNeural", "#facc15")
+    ("Women's Skincare", "7-Step Clear Skin & Glow Routine in Exact Order", "7 steps • 28 tips • in order", "en-US-AvaNeural", "#f472b6"),
+    ("Fitness & Toning", "7-Week Home Fat-Loss & Strength Routine From Zero", "7 weeks • 28 moves • in order", "en-US-AndrewNeural", "#34d399"),
+    ("Education & Tech", "How I'd Learn Gen AI & Python in 2027 From Zero", "7 topics • 28 concepts • in order", "en-US-AndrewNeural", "#38bdf8"),
+    ("Personal Finance", "7-Step Salary Budget & Wealth Building Plan for 2027", "7 rules • 28 actions • in order", "en-US-AvaNeural", "#facc15")
 ]
 def http_json(url, payload=None, headers=None):
     hdrs = {"User-Agent": "MultiNicheReelsBot/1.0"}
@@ -31,21 +31,21 @@ def generate_guide(niche, title):
     if GEMINI_KEY:
         try:
             mdata = http_json(HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com" + SLASH + "v1beta" + SLASH + "models?key=" + GEMINI_KEY)
-            models = [m["name"].replace("models/", "") for m in mdata.get("models", list()) if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower()] or ["gemini-2.5-flash", "gemini-2.0-flash"]
-            for m in models[:3]:
+            models = [m["name"].replace("models/", "") for m in mdata.get("models", list()) if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ["tts", "image", "audio", "lite-latest"])] or ["gemini-2.5-flash", "gemini-2.0-flash"]
+            for m in models[:4]:
                 try:
                     res = http_json(HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com" + SLASH + "v1beta" + SLASH + "models" + SLASH + m + ":generateContent?key=" + GEMINI_KEY, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.7}})
-                    return extract_json(res["candidates"]["content"]["parts"]["text"])
+                    return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
                 except Exception as e: print(f"Gemini {m} error:", e)
         except Exception as e: print("Gemini list error:", e)
     if GROQ_KEY:
         try:
             mres = http_json(HTTPS + "api" + DOT + "groq" + DOT + "com" + SLASH + "openai" + SLASH + "v1" + SLASH + "models", headers={"Authorization": "Bearer " + GROQ_KEY})
-            models = [m["id"] for m in mres.get("data", list()) if any(k in m["id"].lower() for k in ["llama", "gemma", "qwen"]) and "guard" not in m["id"].lower() and "whisper" not in m["id"].lower()]
+            models = [m["id"] for m in mres.get("data", list()) if "llama" in m["id"].lower() and not any(x in m["id"].lower() for x in ["guard", "whisper", "vision"])]
             for m in models[:3]:
                 try:
                     res = http_json(HTTPS + "api" + DOT + "groq" + DOT + "com" + SLASH + "openai" + SLASH + "v1" + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7}, headers={"Authorization": "Bearer " + GROQ_KEY})
-                    return extract_json(res["choices"]["message"]["content"])
+                    return extract_json(res["choices"][0]["message"]["content"])
                 except Exception as e: print(f"Groq {m} error:", e)
         except Exception as e: print("Groq list error:", e)
     raise RuntimeError("Both Gemini and Groq failed.")
@@ -119,6 +119,3 @@ def main():
     print("Generating sample video:", niche, "-", title)
     data = generate_guide(niche, title)
     asyncio.run(render_video(niche, title, subtitle, voice, accent, data))
-    send_telegram_video("sample_reel.mp4", f"Sample Multi-Niche Reel ({niche}){NL}{title}{NL}Watch and confirm if you like this style!")
-    print("Sent sample_reel.mp4 to Telegram!")
-main()
