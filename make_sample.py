@@ -9,7 +9,7 @@ TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 def first(seq):
     return next(iter(seq))
 def http_json(url, payload=None, headers=None):
-    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; TamilReelsBot/1.0)"}
+    hdrs = {"User-Agent": "TamilReelsBot/1.0"}
     if payload is not None: hdrs["Content-Type"] = "application/json"
     if headers: hdrs.update(headers)
     req = urllib.request.Request(url, data=(json.dumps(payload).encode("utf-8") if payload is not None else None), headers=hdrs)
@@ -63,7 +63,7 @@ def call_ai(prompt):
         except Exception as e: print("Groq list error:", e)
     raise RuntimeError("Both Gemini and Groq failed.")
 def generate_verified_tamil_guide(niche, title, step_items):
-    spec = ", ".join(f"Step {i+1}: title='{st}', tip='{st}'" for i, st in enumerate(step_items))
+    spec = ", ".join(f"Step {i+1}: title='{st[1]}', tip='{st[2]}'" for i, st in enumerate(step_items))
     draft_prompt = f"Write natural, crystal-clear spoken Tamil voiceover lines for a 7-step Reel titled '{title}' ({niche}). Each step MUST strictly match its fixed title and tip: {spec}. Use polite, clear Tamil with commas and periods so voice narration sounds warm and natural. Return ONLY raw JSON with keys: hook (1 clear spoken Tamil sentence), steps (list of 7 objects with short_title, action_tip, and spoken_line: 1 clear Tamil sentence under 13 words), outro (1 short spoken Tamil sentence asking viewers to save this video)."
     draft = call_ai(draft_prompt)
     verify_prompt = f"You are a Tamil language editor and health fact-checker. Check every Tamil sentence for proper spelling, clear pronunciation, and exact match to {spec}. Return ONLY the corrected raw JSON: {json.dumps(draft, ensure_ascii=False)}"
