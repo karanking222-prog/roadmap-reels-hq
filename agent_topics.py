@@ -9,6 +9,8 @@ PEXELS = HTTPS + "images" + DOT + "pexels" + DOT + "com" + SLASH + "photos" + SL
 def px(pid):
     return PEXELS + str(pid) + SLASH + "pexels-photo-" + str(pid) + DOT + "jpeg?auto=compress&cs=tinysrgb&w=1080"
 
+FALLBACK_IDS = [1640777, 416528, 3762879, 3822622, 4056723]
+
 TOPICS = [
     {
         "id": "morning_detox_habits",
@@ -56,7 +58,7 @@ TOPICS = [
             "6. வைட்டமின் சி நிறைந்த ஆரஞ்சு நெல்லிக்காய் சாப்பிடுங்கள்",
             "7. தினமும் 7 முதல் 8 மணி நேரம் ஆழ்ந்த தூக்கம் அவசியம்"
         ],
-        "photos": [px(416528), px(1634502), px(3762879), px(3762466), px(3735657), px(161559), px(3771069)]
+        "photos": [px(416528), px(1634502), px(3762879), px(3762466), px(3735657), px(1435735), px(3771069)]
     },
     {
         "id": "natural_hair_growth",
@@ -94,17 +96,26 @@ def get_tamil_font(size):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
 
-def download_photo(url, out_path):
+def try_fetch(url, out_path):
     hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     try:
         if url:
             r = requests.get(url, headers=hdr, timeout=25)
-            if r.status_code == 200 and len(r.content) > 2000:
+            if r.status_code == 200 and len(r.content) > 5000:
                 with open(out_path, "wb") as f:
                     f.write(r.content)
-                return
+                Image.open(out_path).verify()
+                return True
     except Exception as e:
-        print("Photo err:", e)
+        print("Photo retry:", url, e)
+    return False
+
+def download_photo(url, out_path):
+    if try_fetch(url, out_path):
+        return
+    for fid in FALLBACK_IDS:
+        if try_fetch(px(fid), out_path):
+            return
     img = Image.new("RGB", (1080, 1920), (24, 38, 48))
     img.save(out_path)
 
@@ -121,7 +132,7 @@ def fit_full_bleed(img_path):
 def draw_shadow_text(draw, pos, txt, font, fill):
     x, y = pos
     for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2), (2, 3)]:
-        draw.text((x + dx, y + dy), txt, font=font, fill=(8, 12, 18, 230))
+        draw.text((x + dx, y + dy), txt, font=font, fill=(8, 12, 18, 235))
     draw.text((x, y), txt, font=font, fill=fill)
 
 def render_step_frame(img_path, title, step_num, total_steps, step_text, out_path):
