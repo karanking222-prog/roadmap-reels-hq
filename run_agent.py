@@ -91,6 +91,8 @@ def build_synced_video(topic, img_files, seg_files, out_mp4, prefix):
     n_steps = len(labels)
     clips = list()
     auds = [AudioFileClip(fn) for fn in seg_files]
+    a_title = next(iter(auds))
+    a_cta = auds[-1]
     expected_dur = 0.0
     for idx, lbl in enumerate(labels):
         ov_file = prefix + "_ov_" + str(idx) + ".png"
@@ -99,16 +101,15 @@ def build_synced_video(topic, img_files, seg_files, out_mp4, prefix):
         render_step_overlay(topic.get("ta_title", ""), idx + 1, n_steps, lbl, ov_file)
         ov = Image.open(ov_file).convert("RGBA")
         Image.alpha_composite(bg, ov).convert("RGB").save(frame_file, quality=94)
-        seg_aud = concatenate_audioclips([auds[0], auds[1]]) if idx == 0 else auds[idx + 1]
+        seg_aud = concatenate_audioclips([a_title, auds[1]]) if idx == 0 else auds[idx + 1]
         dur = seg_aud.duration + 0.12
         expected_dur += dur
         clips.append(ImageClip(frame_file).set_duration(dur).set_audio(seg_aud))
     sum_file = prefix + "_summary.png"
     render_summary_frame(topic.get("ta_title", ""), labels, sum_file)
-    cta_aud = auds[8]
-    sum_dur = max(cta_aud.duration + 0.6, 3.2)
+    sum_dur = max(a_cta.duration + 0.6, 3.2)
     expected_dur += sum_dur
-    clips.append(ImageClip(sum_file).set_duration(sum_dur).set_audio(cta_aud))
+    clips.append(ImageClip(sum_file).set_duration(sum_dur).set_audio(a_cta))
     video = concatenate_videoclips(clips, method="compose")
     video.write_videofile(out_mp4, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", threads=2, logger=None)
     return expected_dur
