@@ -1,20 +1,6 @@
 {
-  "used_ids": [
-    "morning_detox_habits",
-    "natural_glow_skincare"
-  ],
-  "niche_scores": {
-    "health": 1.0
-  },
-  "recent_videos": [
-    {
-      "video_id": "nSIfGtxczmU",
-      "niche": "health"
-    },
-    {
-      "video_id": "GxNygAIutG4",
-      "niche": "skincare"
-    }
-  ],
-  "runs": 2
+  "used_ids": [],
+  "niche_scores": {},
+  "recent_videos": [],
+  "runs": 0
 }
