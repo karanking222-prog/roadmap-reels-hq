@@ -150,7 +150,7 @@ def main():
         download_photo(purl, fn)
         img_files.append(fn)
 
-    ok1, msg1 = agent_image_voice_check(img_files, seg_files, labels)
+    ok1, msg1 = agent_image_voice_check(img_files, seg_files, labels, GEMINI_KEY)
     ok2, msg2 = agent_scene_topic_check(topic, lines, GROQ_KEY, GEMINI_KEY)
     if not (ok1 and ok2):
         err_report = "QA BLOCKED (Pre-Render)\nAgent 1 (Img/Voice): " + msg1 + "\nAgent 2 (Scene/Topic): " + msg2
