@@ -1,4 +1,8 @@
 import os, json, asyncio, datetime, requests, edge_tts
+from PIL import Image
+if not hasattr(Image, "ANTIALIAS"):
+    Image.ANTIALIAS = Image.LANCZOS
+
 from moviepy.editor import AudioFileClip, ImageClip, CompositeVideoClip, concatenate_videoclips, concatenate_audioclips
 from agent_topics import TOPICS, get_niche_for_slot, download_photo, make_zoom_bg, render_step_overlay, render_summary_frame
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
