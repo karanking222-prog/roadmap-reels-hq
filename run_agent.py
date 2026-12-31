@@ -1,7 +1,8 @@
 import os, json, asyncio, datetime, requests, edge_tts
-from moviepy.editor import AudioFileClip, ImageClip, concatenate_videoclips, concatenate_audioclips
-from agent_topics import TOPICS, get_niche_for_slot, download_photo, render_step_frame, render_summary_frame
+from moviepy.editor import AudioFileClip, ImageClip, CompositeVideoClip, concatenate_videoclips, concatenate_audioclips
+from agent_topics import TOPICS, get_niche_for_slot, download_photo, make_zoom_bg, render_step_overlay, render_summary_frame
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
+from qa_agents import agent_image_voice_check, agent_scene_topic_check, agent_final_master_check
 
 DOT = chr(46)
 SLASH = chr(47)
@@ -64,12 +65,12 @@ def call_gemini(prompt):
     return ""
 
 def build_spoken_segments(topic):
-    steps = topic.get("steps", list())
-    raw_lines = [topic.get("ta_title", "")] + list(steps) + ["இந்த பயனுள்ள குறிப்புகளை சேமித்து நண்பர்களுடன் பகிர்ந்து கொள்ளுங்கள்."]
+    vlines = topic.get("voice_lines", list())
+    raw_lines = [topic.get("ta_title", "")] + list(vlines) + ["இந்த குறிப்புகளை சேமித்து நண்பர்களுடன் பகிர்ந்து கொள்ளுங்கள்."]
     joined = "\n".join(raw_lines)
     p = (
-        "Polish these 9 short Tamil voiceover lines so they sound natural when spoken aloud, while keeping EXACTLY 9 lines in the exact same order. "
-        "Do not merge or split lines. No English words, no emojis, no markdown:\n\n" + joined
+        "Polish these 9 short Tamil voiceover lines so they sound warm, natural, and conversational when spoken aloud. "
+        "Keep EXACTLY 9 lines in the exact same order. Do not add numbers, English words, emojis, or markdown:\n\n" + joined
     )
     out = call_groq(p) or call_gemini(p) or joined
     lines = [ln.replace("*", "").replace("#", "").strip() for ln in out.splitlines() if ln.strip()]
@@ -81,7 +82,7 @@ async def synth_segments(lines):
     files = list()
     for i, txt in enumerate(lines):
         fn = "seg_" + str(i) + ".mp3"
-        comm = edge_tts.Communicate(txt, "ta-IN-PallaviNeural", rate="-2%", pitch="+2Hz")
+        comm = edge_tts.Communicate(txt, "ta-IN-PallaviNeural", rate="+10%", pitch="+2Hz")
         await comm.save(fn)
         files.append(fn)
     return files
@@ -102,60 +103,69 @@ def pick_topic(st):
         st.setdefault("used_ids", list()).append(chosen.get("id"))
     return chosen, slot
 
-def build_synced_video(topic, seg_files, out_mp4):
-    steps = topic.get("steps", list())
-    n_steps = len(steps)
+def build_synced_video(topic, img_files, seg_files, out_mp4):
+    labels = topic.get("labels", list())
+    n_steps = len(labels)
     clips = list()
     auds = [AudioFileClip(fn) for fn in seg_files]
-    for idx, step_text in enumerate(steps):
-        img_file = "step_" + str(idx) + ".jpg"
-        frame_file = "frame_" + str(idx) + ".png"
-        photo_url = topic.get("photos", list())[idx] if idx < len(topic.get("photos", list())) else ""
-        download_photo(photo_url, img_file)
-        render_step_frame(img_file, topic.get("ta_title", ""), idx + 1, n_steps, step_text, frame_file)
+    expected_dur = 0.0
+    for idx, lbl in enumerate(labels):
+        bg_file = "bg_" + str(idx) + ".jpg"
+        ov_file = "ov_" + str(idx) + ".png"
+        make_zoom_bg(img_files[idx], 1.08).save(bg_file, quality=92)
+        render_step_overlay(topic.get("ta_title", ""), idx + 1, n_steps, lbl, ov_file)
         seg_aud = concatenate_audioclips([auds[0], auds[1]]) if idx == 0 else auds[idx + 1]
-        c = ImageClip(frame_file).set_duration(seg_aud.duration + 0.15).set_audio(seg_aud)
-        clips.append(c)
+        dur = seg_aud.duration + 0.12
+        expected_dur += dur
+        bg_clip = ImageClip(bg_file).set_duration(dur).resize(lambda t, d=dur: 1.0 + 0.05 * (t / max(d, 0.1)))
+        ov_clip = ImageClip(ov_file).set_duration(dur)
+        comp = CompositeVideoClip([bg_clip.set_position("center"), ov_clip], size=(1080, 1920)).set_audio(seg_aud)
+        clips.append(comp)
     sum_file = "summary_frame.png"
-    render_summary_frame(topic.get("ta_title", ""), steps, sum_file)
+    render_summary_frame(topic.get("ta_title", ""), labels, sum_file)
     cta_aud = auds[8]
-    clips.append(ImageClip(sum_file).set_duration(max(cta_aud.duration + 0.8, 3.8)).set_audio(cta_aud))
+    sum_dur = max(cta_aud.duration + 0.6, 3.2)
+    expected_dur += sum_dur
+    clips.append(ImageClip(sum_file).set_duration(sum_dur).set_audio(cta_aud))
     video = concatenate_videoclips(clips, method="compose")
     video.write_videofile(out_mp4, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", threads=2, logger=None)
-
-def build_report(st, topic, slot, yt_id, fb_id, metrics):
-    if PREVIEW_ONLY:
-        return "PREVIEW ONLY (Not Published to YT/FB)\nTopic: " + topic.get("ta_title", "") + " (" + topic.get("niche", "") + ")\nCheck timing, photos, audio sync, and summary card."
-    subs = metrics.get("subs", 0)
-    views = metrics.get("views", 0)
-    likes = metrics.get("likes", 0)
-    lines = [
-        "Tamil Reels Autopilot Report (" + slot.upper() + ")",
-        "Topic: " + topic.get("ta_title", "") + " (" + topic.get("niche", "") + ")",
-        "YouTube ID: " + str(yt_id),
-        "Facebook ID: " + str(fb_id),
-        "",
-        "Channel Totals -> Subs: " + str(subs) + " | 90d Views: " + str(views) + " | Likes: " + str(likes),
-        "YT Tier 1 (500 Subs / 3M Views) Left: " + str(max(500 - subs, 0)) + " subs, " + str(max(3000000 - views, 0)) + " views",
-        "YT Tier 2 (1K Subs / 10M Views) Left: " + str(max(1000 - subs, 0)) + " subs, " + str(max(10000000 - views, 0)) + " views",
-        "FB Reels Monetization: Active once Page crosses consistent original Reels plays & policy review."
-    ]
-    return "\n".join(lines)
+    return expected_dur
 
 def main():
     st = load_state()
     yt_tok = "" if PREVIEW_ONLY else get_yt_token(YT_ID, YT_SEC, YT_REF)
     metrics = {"subs": 0, "views": 0, "likes": 0} if PREVIEW_ONLY else fetch_yt_metrics(yt_tok, st)
     topic, slot = pick_topic(st)
-    print("Selected:", topic.get("id"), "Slot:", slot, "Preview:", PREVIEW_ONLY)
+    labels = topic.get("labels", list())
     lines = build_spoken_segments(topic)
     seg_files = asyncio.run(synth_segments(lines))
-    build_synced_video(topic, seg_files, "final_short.mp4")
+    img_files = list()
+    for idx in range(len(labels)):
+        fn = "step_" + str(idx) + ".jpg"
+        purl = topic.get("photos", list())[idx] if idx < len(topic.get("photos", list())) else ""
+        download_photo(purl, fn)
+        img_files.append(fn)
+
+    ok1, msg1 = agent_image_voice_check(img_files, seg_files, labels)
+    ok2, msg2 = agent_scene_topic_check(topic, lines, GROQ_KEY, GEMINI_KEY)
+    if not (ok1 and ok2):
+        err_report = "QA BLOCKED (Pre-Render)\nAgent 1 (Img/Voice): " + msg1 + "\nAgent 2 (Scene/Topic): " + msg2
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", err_report)
+        raise RuntimeError(err_report)
+
+    expected_dur = build_synced_video(topic, img_files, seg_files, "final_short.mp4")
+    ok3, msg3 = agent_final_master_check("final_short.mp4", expected_dur)
+    if not ok3:
+        err_report = "QA BLOCKED (Final Video)\nAgent 3 (Master Check): " + msg3
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "final_short.mp4", err_report)
+        raise RuntimeError(err_report)
+
     if PREVIEW_ONLY:
         yt_id, fb_id = "PREVIEW", "PREVIEW"
+        report = "3-AGENT QA PASSED (PREVIEW ONLY)\nTopic: " + topic.get("ta_title", "") + "\n1. " + msg1 + "\n2. " + msg2 + "\n3. " + msg3
     else:
         title = topic.get("ta_title", "") + " #Shorts #TamilHealth #TamilTips"
-        desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("steps", list())) + "\n\n#TamilShorts #TamilReels #HealthyTamil"
+        desc = topic.get("ta_title", "") + "\n\n" + "\n".join(labels) + "\n\n#TamilShorts #TamilReels #HealthyTamil"
         yt_id = upload_youtube_short(yt_tok, "final_short.mp4", title, desc)
         fb_id = upload_facebook_reel(FB_PAGE, FB_TOK, "final_short.mp4", desc)
         if yt_id:
@@ -163,7 +173,14 @@ def main():
             st["recent_videos"] = st["recent_videos"][-20:]
         st["runs"] = st.get("runs", 0) + 1
         save_state(st)
-    report = build_report(st, topic, slot, yt_id, fb_id, metrics)
+        subs, views, likes = metrics.get("subs", 0), metrics.get("views", 0), metrics.get("likes", 0)
+        report = (
+            "3-AGENT QA PASSED & PUBLISHED (" + slot.upper() + ")\n"
+            "Topic: " + topic.get("ta_title", "") + "\n"
+            "YT ID: " + str(yt_id) + " | FB ID: " + str(fb_id) + "\n"
+            "Subs: " + str(subs) + " | 90d Views: " + str(views) + " | Likes: " + str(likes) + "\n"
+            "Tier 1 Left: " + str(max(500 - subs, 0)) + " subs, " + str(max(3000000 - views, 0)) + " views"
+        )
     send_telegram_report(TG_TOKEN, TG_CHAT_ID, "final_short.mp4", report)
     print("Done! YT:", yt_id, "FB:", fb_id)
 main()
