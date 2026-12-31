@@ -1,4 +1,4 @@
-name: Tamil Multi-Niche Shorts Autopilot
+name: Tamil Dual-Platform Shorts Autopilot
 on:
   workflow_dispatch:
   schedule:
@@ -24,10 +24,12 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python run_agent.py
       - run: |
           git config user.name "TamilReelsAgent"
           git config user.email "bot@users.noreply.github.com"
           git add agent_state.json || true
-          git commit -m "Update agent analytics & upload history" || true
+          git commit -m "Update dual-platform analytics & upload history" || true
           git push || true
