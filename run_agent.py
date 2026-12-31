@@ -5,19 +5,12 @@ from playwright.async_api import async_playwright
 from agent_topics import DOT, SLASH, NL, HTTPS, TOPICS, build_html
 IST = timezone(timedelta(hours=5, minutes=30))
 NOW = datetime.now(IST)
-TODAY = NOW.strftime("%Y-%m-%d")
-SLOT = "morning" if NOW.hour < 14 else "evening"
-GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-TG_TOKEN = os.environ.get("TG_REELS_TOKEN", "").strip()
-TG_CHAT_ID = os.environ.get("TG_REELS_CHAT_ID", "").strip()
-YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
-YT_SEC = os.environ.get("YT_CLIENT_SECRET", "").strip()
-YT_REF = os.environ.get("YT_REFRESH_TOKEN", "").strip()
-FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
-FB_TOKEN = os.environ.get("FB_PAGE_TOKEN", "").strip()
-def first(seq):
-    return next(iter(seq))
+TODAY, SLOT = NOW.strftime("%Y-%m-%d"), ("morning" if NOW.hour < 14 else "evening")
+GEMINI_KEY, GROQ_KEY = os.environ.get("GEMINI_API_KEY", "").strip(), os.environ.get("GROQ_API_KEY", "").strip()
+TG_TOKEN, TG_CHAT_ID = os.environ.get("TG_REELS_TOKEN", "").strip(), os.environ.get("TG_REELS_CHAT_ID", "").strip()
+YT_ID, YT_SEC, YT_REF = os.environ.get("YT_CLIENT_ID", "").strip(), os.environ.get("YT_CLIENT_SECRET", "").strip(), os.environ.get("YT_REFRESH_TOKEN", "").strip()
+FB_PAGE_ID, FB_TOKEN = os.environ.get("FB_PAGE_ID", "").strip(), os.environ.get("FB_PAGE_TOKEN", "").strip()
+def first(seq): return next(iter(seq))
 def load_state():
     if os.path.exists("agent_state.json"):
         try:
@@ -30,18 +23,12 @@ def http_json(url, payload=None, headers=None, form=False):
     hdrs = {"User-Agent": "TamilReelsBot/1.0"}
     data = None
     if payload is not None:
-        if form:
-            hdrs["Content-Type"] = "application/x-www-form-urlencoded"
-            data = urllib.parse.urlencode(payload).encode("utf-8")
-        else:
-            hdrs["Content-Type"] = "application/json"
-            data = json.dumps(payload).encode("utf-8")
+        hdrs["Content-Type"] = "application/x-www-form-urlencoded" if form else "application/json"
+        data = (urllib.parse.urlencode(payload) if form else json.dumps(payload)).encode("utf-8")
     if headers: hdrs.update(headers)
-    req = urllib.request.Request(url, data=data, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=hdrs), timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
 def yt_access_token():
-    res = http_json(HTTPS + "oauth2" + DOT + "googleapis" + DOT + "com" + SLASH + "token", {"client_id": YT_ID, "client_secret": YT_SEC, "refresh_token": YT_REF, "grant_type": "refresh_token"}, form=True)
-    return res["access_token"]
+    return http_json(HTTPS + "oauth2" + DOT + "googleapis" + DOT + "com" + SLASH + "token", {"client_id": YT_ID, "client_secret": YT_SEC, "refresh_token": YT_REF, "grant_type": "refresh_token"}, form=True)["access_token"]
 def analyze_platforms(yt_token, state):
     hdrs = {"Authorization": "Bearer " + yt_token}
     ch = http_json(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "youtube" + SLASH + "v3" + SLASH + "channels?part=statistics&mine=true", headers=hdrs)
@@ -69,20 +56,17 @@ def analyze_platforms(yt_token, state):
             if fb_vids:
                 fv = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + fb_vids[-1] + "?fields=views,likes.summary(true)&access_token=" + urllib.parse.quote(FB_TOKEN))
                 fb_latest = f"{fv.get('views', 0)} views, {fv.get('likes', dict()).get('summary', dict()).get('total_count', 0)} likes"
-        except Exception as e:
-            print("FB stats note:", e)
+        except Exception as e: print("FB stats note:", e)
     return yt_subs, yt_views, latest_yt, fb_followers, fb_latest
 def pick_best_topic(state):
     used = {u.get("topic_id") for u in state.get("uploads", list())}
     pool = [t for t in TOPICS if t[1] == SLOT and t[0] not in used] or [t for t in TOPICS if t[0] not in used] or [t for t in TOPICS if t[1] == SLOT] or TOPICS
     scores = state.get("scores", dict())
     chosen = max(pool, key=lambda t: scores.get(t[2], 1))
-    reason = f"Top score ({scores.get(chosen[2], 1)} pts) in {SLOT} slot" if scores else f"Fresh {SLOT} niche rotation"
-    return chosen, reason
+    return chosen, (f"Top score ({scores.get(chosen[2], 1)} pts) in {SLOT} slot" if scores else f"Fresh {SLOT} niche rotation")
 def to_data_uri(url, fallback=""):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}), timeout=20) as resp:
             raw = resp.read()
             if len(raw) > 5000: return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
     except Exception: pass
@@ -113,8 +97,7 @@ def generate_script(niche, title, steps_raw):
         return verified if (verified and len(verified.get("steps", list())) >= 7) else draft
     return {"hook": f"{title}!", "steps": [{"short_title": t, "action_tip": tip, "spoken_line": f"படி {i+1}, {t}. {tip}."} for i, (t, tip, u) in enumerate(steps_raw)], "outro": "தினமும் இதுபோன்ற பயனுள்ள குறிப்புகளுக்கு சப்ஸ்கிரைப் செய்யுங்கள்."}
 async def render_mp4(niche, title, accent, bg_src, step_items, data):
-    steps = data.get("steps", list())[:7]
-    clips = list()
+    steps, clips = data.get("steps", list())[:7], list()
     segments = [(-1, data.get("hook", title))] + [(i, s.get("spoken_line", "")) for i, s in enumerate(steps)] + [(7, data.get("outro", "சப்ஸ்கிரைப் செய்து சேமித்துக்கொள்ளுங்கள்."))]
     async with async_playwright() as p:
         browser = await p.chromium.launch()
