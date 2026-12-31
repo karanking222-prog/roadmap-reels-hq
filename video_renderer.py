@@ -5,13 +5,13 @@ DOT = chr(46)
 SLASH = chr(47)
 HTTPS = "https:" + SLASH + SLASH
 PEXELS = HTTPS + "images" + DOT + "pexels" + DOT + "com" + SLASH + "photos" + SLASH
-FALLBACK_IDS = [1640777, 416528, 3762466, 3822622, 4056723]
+FALLBACK_IDS = (1640777, 416528, 3762466, 3822622, 4056723)
 
 def px(pid):
     return PEXELS + str(pid) + SLASH + "pexels-photo-" + str(pid) + DOT + "jpeg?auto=compress&cs=tinysrgb&w=1080"
 
 def get_tamil_font(size):
-    for p in ["/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]:
+    for p in ("/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
@@ -49,12 +49,12 @@ def make_zoom_bg(img_path, scale_mult=1.0):
 
 def draw_shadow_text(draw, pos, txt, font, fill):
     x, y = pos
-    for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2), (2, 3)]:
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (2, 3)):
         draw.text((x + dx, y + dy), txt, font=font, fill=(8, 12, 18, 240))
     draw.text((x, y), txt, font=font, fill=fill)
 
 def fit_title_font(draw, title, max_w=920):
-    for sz in:
+    for sz in (38, 34, 30, 26):
         f = get_tamil_font(sz)
         tb = draw.textbbox((0, 0), title, font=f)
         if (tb[2] - tb[0]) <= max_w:
