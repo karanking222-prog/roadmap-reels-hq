@@ -29,7 +29,7 @@ jobs:
         run: python run_agent.py
       - run: |
           git config user.name "TamilReelsAgent"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.email "bot@https://github.com"
           git add agent_state.json || true
           git commit -m "Update dual-platform analytics & upload history" || true
           git push || true
