@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 import edge_tts
 from playwright.async_api import async_playwright
 from agent_topics import DOT, SLASH, NL, HTTPS, TOPICS, build_html
+from platform_clients import http_json, yt_access_token, upload_youtube_short, upload_facebook_reel, send_telegram_report
 IST = timezone(timedelta(hours=5, minutes=30))
 NOW = datetime.now(IST)
 TODAY, SLOT = NOW.strftime("%Y-%m-%d"), ("morning" if NOW.hour < 14 else "evening")
@@ -19,16 +20,6 @@ def load_state():
     return {"uploads": list(), "scores": dict()}
 def save_state(st):
     with open("agent_state.json", "w", encoding="utf-8") as f: json.dump(st, f, indent=2, ensure_ascii=False)
-def http_json(url, payload=None, headers=None, form=False):
-    hdrs = {"User-Agent": "TamilReelsBot/1.0"}
-    data = None
-    if payload is not None:
-        hdrs["Content-Type"] = "application/x-www-form-urlencoded" if form else "application/json"
-        data = (urllib.parse.urlencode(payload) if form else json.dumps(payload)).encode("utf-8")
-    if headers: hdrs.update(headers)
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=hdrs), timeout=60) as resp: return json.loads(resp.read().decode("utf-8"))
-def yt_access_token():
-    return http_json(HTTPS + "oauth2" + DOT + "googleapis" + DOT + "com" + SLASH + "token", {"client_id": YT_ID, "client_secret": YT_SEC, "refresh_token": YT_REF, "grant_type": "refresh_token"}, form=True)["access_token"]
 def analyze_platforms(yt_token, state):
     hdrs = {"Authorization": "Bearer " + yt_token}
     ch = http_json(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "youtube" + SLASH + "v3" + SLASH + "channels?part=statistics&mine=true", headers=hdrs)
@@ -47,19 +38,19 @@ def analyze_platforms(yt_token, state):
                 state["scores"][u["niche"]] = max(state["scores"].get(u["niche"], 1), vw + (lk * 10) + 1)
         last_u = state["uploads"][-1]
         latest_yt = f"{last_u.get('views', 0)} views, {last_u.get('likes', 0)} likes ({last_u.get('niche', '')})"
-    fb_followers, fb_latest = 0, "First FB Reel today"
+    fb_followers = 0
     if FB_PAGE_ID and FB_TOKEN:
         try:
             pg = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + FB_PAGE_ID + "?fields=followers_count,fan_count&access_token=" + urllib.parse.quote(FB_TOKEN))
             fb_followers = int(pg.get("followers_count", pg.get("fan_count", 0)))
         except Exception as e: print("FB stats note:", e)
-    return yt_subs, yt_views, latest_yt, fb_followers, fb_latest
+    return yt_subs, yt_views, latest_yt, fb_followers
 def pick_best_topic(state):
     used = {u.get("topic_id") for u in state.get("uploads", list())}
     pool = [t for t in TOPICS if t[1] == SLOT and t[0] not in used] or [t for t in TOPICS if t[0] not in used] or [t for t in TOPICS if t[1] == SLOT] or TOPICS
     scores = state.get("scores", dict())
     chosen = max(pool, key=lambda t: scores.get(t[2], 1))
-    return chosen, (f"Top score ({scores.get(chosen[2], 1)} pts) in {SLOT} slot" if scores else f"Fresh {SLOT} niche rotation")
+    return chosen, (f"Top score ({scores.get(chosen[2], 1)} pts)" if scores else f"Fresh {SLOT} rotation")
 def to_data_uri(url, fallback=""):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}), timeout=20) as resp:
@@ -111,10 +102,22 @@ async def render_mp4(niche, title, accent, bg_src, step_items, data):
     with open("concat.txt", "w", encoding="utf-8") as f:
         for c in clips: f.write(f"file '{c}'{NL}")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "final_short.mp4"], check=True)
-def upload_youtube_short(token, filepath, title, niche):
-    meta = json.dumps({"snippet": {"title": f"{title} #Shorts #Tamil", "description": f"{title} | {niche} #Shorts #TamilHealth #TamilSkincare", "categoryId": "26"}, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode("utf-8")
-    q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status"})
-    init_req = urllib.request.Request(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "upload" + SLASH + "youtube" + SLASH + "v3" + SLASH + "videos?" + q, data=meta, headers={"Authorization": "Bearer " + token, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4"})
-    with urllib.request.urlopen(init_req, timeout=45) as resp: up_url = resp.headers["Location"]
-    with open(filepath, "rb") as vf: vbytes = vf.read()
-    with urllib.request.urlopen(urllib.request.Request(up_url, data=vbytes, headers={"Content-Type": "video/mp4"}), timeout=120) as uresp: return json.loads(uresp.read().decode("utf-8"))["id"]
+def main():
+    state = load_state()
+    yt_token = yt_access_token()
+    yt_subs, yt_views, latest_yt, fb_followers = analyze_platforms(yt_token, state)
+    (tid, slot, niche, title, accent, cover_u, steps_raw), reason = pick_best_topic(state)
+    bg_src = to_data_uri(cover_u)
+    step_items = [(t, tip, to_data_uri(u, bg_src)) for (t, tip, u) in steps_raw]
+    data = generate_script(niche, title, steps_raw)
+    asyncio.run(render_mp4(niche, title, accent, bg_src, step_items, data))
+    yt_id = upload_youtube_short(yt_token, "final_short.mp4", title, niche)
+    fb_id = upload_facebook_reel(FB_PAGE_ID, FB_TOKEN, "final_short.mp4", title, niche)
+    state["uploads"].append({"date": TODAY, "slot": SLOT, "topic_id": tid, "niche": niche, "title": title, "video_id": yt_id, "fb_id": fb_id})
+    save_state(state)
+    yt_url = HTTPS + "youtube" + DOT + "com" + SLASH + "shorts" + SLASH + yt_id
+    fb_status = f"Published (ID: {fb_id})" if fb_id else "Share MP4 manually"
+    sub_rem_1, vw_rem_1 = max(0, 500 - yt_subs), max(0, 3000000 - yt_views)
+    sub_rem_2, vw_rem_2 = max(0, 1000 - yt_subs), max(0, 10000000 - yt_views)
+    top_niche = max(state["scores"], key=state["scores"].get) if state.get("scores") else niche
+    report = f"Tamil Dual-Platform Agent ({TODAY} • {SLOT.upper()}){NL}Title: {title}{NL}Niche: {niche} ({reason}){NL}YouTube Short: {yt_url}{NL}Facebook Reel: {fb_status}{NL}---{NL}YT Stats: {yt_subs} Subs | {yt_views} Views ({latest_yt}){NL}FB Page: {fb_followers} Followers{NL}Top Niche: {top_niche}{NL}---{NL}YT Monetization:{NL}• Tier 1 (500 Subs / 3M Views): {sub_rem_1} subs & {vw_rem_1} views left{NL}• Tier 2 (1K Subs / 10M Views): {sub_rem_2} subs & {vw_rem_2} views left{NL}FB Monetization: {len(state['uploads'])} original Reels posted"
