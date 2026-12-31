@@ -16,15 +16,7 @@ TOPICS = [
         "id": "morning_detox_habits",
         "niche": "health",
         "ta_title": "காலை 7 ஆரோக்கிய பழக்கங்கள்",
-        "labels": [
-            "வெதுவெதுப்பான நீர்",
-            "இளம் சூரிய நடை",
-            "ஊறவைத்த பாதாம்",
-            "ஆழமான மூச்சுப்பயிற்சி",
-            "வெறும் வயிற்றில் காபி வேண்டாம்",
-            "புரத காலை உணவு",
-            "தினசரி இலக்கு திட்டம்"
-        ],
+        "labels": ["வெதுவெதுப்பான நீர்", "இளம் சூரிய நடை", "ஊறவைத்த பாதாம்", "ஆழமான மூச்சுப்பயிற்சி", "வெறும் வயிற்றில் காபி வேண்டாம்", "புரத காலை உணவு", "தினசரி இலக்கு திட்டம்"],
         "voice_lines": [
             "காலை எழுந்தவுடன் இரண்டு கிளாஸ் வெதுவெதுப்பான தண்ணீர் குடிப்பது உடலில் உள்ள நச்சுக்களை வெளியேற்றும்.",
             "பத்து நிமிடம் இளம் காலை வெயிலில் நடப்பதால் உடலுக்கு தேவையான வைட்டமின் டி இயற்கையாக கிடைக்கும்.",
@@ -40,15 +32,7 @@ TOPICS = [
         "id": "home_belly_fitness",
         "niche": "fitness",
         "ta_title": "வீட்டிலேயே 7 எளிய உடற்பயிற்சிகள்",
-        "labels": [
-            "மெதுவான ஜாகிங்",
-            "ஸ்குவாட்ஸ் பயிற்சி",
-            "பிளாங்க் பயிற்சி",
-            "புஷ் அப் பயிற்சி",
-            "லஞ்சஸ் பயிற்சி",
-            "ஜம்பிங் ஜாக்ஸ்",
-            "ஸ்ட்ரெச்சிங் ஓய்வு"
-        ],
+        "labels": ["மெதுவான ஜாகிங்", "ஸ்குவாட்ஸ் பயிற்சி", "பிளாங்க் பயிற்சி", "புஷ் அப் பயிற்சி", "லஞ்சஸ் பயிற்சி", "ஜம்பிங் ஜாக்ஸ்", "ஸ்ட்ரெச்சிங் ஓய்வு"],
         "voice_lines": [
             "உடற்பயிற்சியை தொடங்கும் முன் இரண்டு நிமிடம் மெதுவாக ஜாகிங் செய்து தசைகளை தயார்படுத்துங்கள்.",
             "தினமும் பதினைந்து முறை ஸ்குவாட்ஸ் செய்வது கால் மற்றும் இடுப்பு தசைகளை வலுவாக்கும்.",
@@ -64,15 +48,7 @@ TOPICS = [
         "id": "natural_glow_skincare",
         "niche": "skincare",
         "ta_title": "முகம் பளபளக்க 7 இயற்கை வழிகள்",
-        "labels": [
-            "தினமும் 3 லிட்டர் நீர்",
-            "இயற்கை கற்றாழை ஜெல்",
-            "கடலை மாவு தயிர் பேக்",
-            "சன்ஸ்கிரீன் பாதுகாப்பு",
-            "இரவு முக சுத்தம்",
-            "வைட்டமின் சி பழங்கள்",
-            "8 மணி நேர தூக்கம்"
-        ],
+        "labels": ["தினமும் 3 லிட்டர் நீர்", "இயற்கை கற்றாழை ஜெல்", "கடலை மாவு தயிர் பேக்", "சன்ஸ்கிரீன் பாதுகாப்பு", "இரவு முக சுத்தம்", "வைட்டமின் சி பழங்கள்", "8 மணி நேர தூக்கம்"],
         "voice_lines": [
             "தினமும் மூன்று லிட்டர் தண்ணீர் குடிப்பது சருமம் வறண்டு போகாமல் இயற்கையான பொலிவுடன் வைத்திருக்கும்.",
             "சுத்தமான கற்றாழை ஜெல்லை முகத்தில் தடவி பதினைந்து நிமிடம் கழித்து கழுவினால் சருமம் குளிர்ச்சியாகும்.",
@@ -88,15 +64,7 @@ TOPICS = [
         "id": "natural_hair_growth",
         "niche": "haircare",
         "ta_title": "முடி உதிர்வை தடுக்க 7 இயற்கை குறிப்புகள்",
-        "labels": [
-            "தேங்காய் எண்ணெய் மசாஜ்",
-            "வெந்தய ஹேர் பேக்",
-            "கறிவேப்பிலை நெல்லிக்காய்",
-            "வெந்நீர் குளியல் தவிர்ப்பு",
-            "ஈர முடியில் சீப்பு வேண்டாம்",
-            "இரும்புச்சத்து உணவுகள்",
-            "தினமும் 10 நிமிட தியானம்"
-        ],
+        "labels": ["தேங்காய் எண்ணெய் மசாஜ்", "வெந்தய ஹேர் பேக்", "கறிவேப்பிலை நெல்லிக்காய்", "வெந்நீர் குளியல் தவிர்ப்பு", "ஈர முடியில் சீப்பு வேண்டாம்", "இரும்புச்சத்து உணவுகள்", "தினமும் 10 நிமிட தியானம்"],
         "voice_lines": [
             "வாரம் இருமுறை வெதுவெதுப்பான தேங்காய் எண்ணெயால் தலையில் மசாஜ் செய்வது வேர்க்கால்களுக்கு ரத்த ஓட்டம் தரும்.",
             "ஊறவைத்த வெந்தயத்தை அரைத்து தலையில் தடவி இருபது நிமிடம் ஊறவைத்து கழுவினால் முடி உதிர்வு குறையும்.",
@@ -112,18 +80,10 @@ TOPICS = [
 
 def get_niche_for_slot(slot, scores):
     pair = ["health", "fitness"] if slot == "morning" else ["skincare", "haircare"]
-    s0 = float(scores.get(pair[0], 0))
-    s1 = float(scores.get(pair[1], 0))
-    return pair[0] if s0 >= s1 else pair[1]
+    return pair[0] if float(scores.get(pair[0], 0)) >= float(scores.get(pair[1], 0)) else pair[1]
 
 def get_tamil_font(size):
-    paths = [
-        "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf",
-        "/usr/share/fonts/opentype/noto/NotoSansTamil-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    ]
-    for p in paths:
+    for p in ["/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]:
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
@@ -148,18 +108,16 @@ def download_photo(url, out_path):
     for fid in FALLBACK_IDS:
         if try_fetch(px(fid), out_path):
             return
-    img = Image.new("RGB", (1080, 1920), (24, 38, 48))
-    img.save(out_path)
+    Image.new("RGB", (1080, 1920), (24, 38, 48)).save(out_path)
 
 def make_zoom_bg(img_path, scale_mult=1.0):
     im = Image.open(img_path).convert("RGB")
     tw, th = 1080, 1920
-    base_scale = max(tw / im.width, th / im.height) * scale_mult
-    nw, nh = int(im.width * base_scale), int(im.height * base_scale)
+    s = max(tw / im.width, th / im.height) * scale_mult
+    nw, nh = int(im.width * s), int(im.height * s)
     im = im.resize((nw, nh), Image.LANCZOS)
-    left = max((nw - tw) // 2, 0)
-    top = max((nh - th) // 2, 0)
-    return im.crop((left, top, left + tw, top + th))
+    l, t = max((nw - tw) // 2, 0), max((nh - th) // 2, 0)
+    return im.crop((l, t, l + tw, t + th))
 
 def draw_shadow_text(draw, pos, txt, font, fill):
     x, y = pos
@@ -168,46 +126,41 @@ def draw_shadow_text(draw, pos, txt, font, fill):
     draw.text((x, y), txt, font=font, fill=fill)
 
 def render_step_overlay(title, step_num, total_steps, label_text, out_path):
-    overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay)
+    ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(ov)
     for y in range(0, 340):
-        alpha = int(185 * (1 - y / 340))
-        draw.line([(0, y), (1080, y)], fill=(10, 15, 22, alpha))
+        draw.line([(0, y), (1080, y)], fill=(10, 15, 22, int(185 * (1 - y / 340))))
     for y in range(1320, 1920):
-        alpha = int(245 * ((y - 1320) / 600))
-        draw.line([(0, y), (1080, y)], fill=(8, 12, 18, alpha))
-    f_title = get_tamil_font(40)
-    f_badge = get_tamil_font(34)
-    f_label = get_tamil_font(54)
-    tb = draw.textbbox((0, 0), title, font=f_title)
+        draw.line([(0, y), (1080, y)], fill=(8, 12, 18, int(245 * ((y - 1320) / 600))))
+    ft, fb, fl = get_tamil_font(40), get_tamil_font(34), get_tamil_font(54)
+    tb = draw.textbbox((0, 0), title, font=ft)
     tw = min(tb[2] - tb[0] + 72, 980)
     tx1 = (1080 - tw) // 2
     draw.rounded_rectangle([(tx1, 82), (tx1 + tw, 182)], radius=28, fill=(16, 120, 88, 235))
-    draw.text((tx1 + 36, 106), title, font=f_title, fill=(255, 255, 255, 255))
-    badge_txt = "படி " + str(step_num) + " / " + str(total_steps)
+    draw.text((tx1 + 36, 106), title, font=ft, fill=(255, 255, 255, 255))
     draw.rounded_rectangle([(60, 1450), (310, 1520)], radius=22, fill=(245, 166, 35, 245))
-    draw.text((90, 1463), badge_txt, font=f_badge, fill=(18, 22, 28, 255))
-    draw_shadow_text(draw, (62, 1550), label_text, f_label, (255, 255, 255, 255))
-    overlay.save(out_path)
+    draw.text((90, 1463), "படி " + str(step_num) + " / " + str(total_steps), font=fb, fill=(18, 22, 28, 255))
+    draw_shadow_text(draw, (62, 1550), label_text, fl, (255, 255, 255, 255))
+    ov.save(out_path)
 
 def render_summary_frame(title, labels, out_path):
     canvas = Image.new("RGB", (1080, 1920), (14, 34, 42))
     draw = ImageDraw.Draw(canvas)
-    f_head = get_tamil_font(42)
-    f_item = get_tamil_font(38)
-    f_cta = get_tamil_font(40)
-    tb = draw.textbbox((0, 0), title, font=f_head)
+    fh, fi, fc = get_tamil_font(42), get_tamil_font(38), get_tamil_font(40)
+    tb = draw.textbbox((0, 0), title, font=fh)
     tw = min(tb[2] - tb[0] + 72, 980)
     tx1 = (1080 - tw) // 2
     draw.rounded_rectangle([(tx1, 78), (tx1 + tw, 182)], radius=28, fill=(22, 145, 105))
-    draw.text((tx1 + 36, 104), title, font=f_head, fill=(255, 255, 255))
+    draw.text((tx1 + 36, 104), title, font=fh, fill=(255, 255, 255))
     y = 240
     for idx, lbl in enumerate(labels):
         draw.rounded_rectangle([(65, y), (1015, y + 175)], radius=24, fill=(24, 54, 66))
-        row_txt = str(idx + 1) + ".  " + lbl
-        draw.text((100, y + 60), row_txt, font=f_item, fill=(240, 248, 255))
+        draw.text((100, y + 60), str(idx + 1) + ".  " + lbl, font=fi, fill=(240, 248, 255))
         y += 198
     cta = "சேமிக்கவும்  |  பகிருங்கள்"
-    cb = draw.textbbox((0, 0), cta, font=f_cta)
+    cb = draw.textbbox((0, 0), cta, font=fc)
     cw = cb[2] - cb[0] + 90
     cx1 = (1080 - cw) // 2
+    draw.rounded_rectangle([(cx1, 1730), (cx1 + cw, 1840)], radius=34, fill=(245, 166, 35))
+    draw.text((cx1 + 45, 1760), cta, font=fc, fill=(18, 22, 28))
+    canvas.save(out_path, quality=92)
