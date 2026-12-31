@@ -14,6 +14,8 @@ TG_CHAT_ID = os.environ.get("TG_REELS_CHAT_ID", "").strip()
 YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
 YT_SEC = os.environ.get("YT_CLIENT_SECRET", "").strip()
 YT_REF = os.environ.get("YT_REFRESH_TOKEN", "").strip()
+FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
+FB_TOKEN = os.environ.get("FB_PAGE_TOKEN", "").strip()
 def first(seq):
     return next(iter(seq))
 def load_state():
@@ -40,13 +42,13 @@ def http_json(url, payload=None, headers=None, form=False):
 def yt_access_token():
     res = http_json(HTTPS + "oauth2" + DOT + "googleapis" + DOT + "com" + SLASH + "token", {"client_id": YT_ID, "client_secret": YT_SEC, "refresh_token": YT_REF, "grant_type": "refresh_token"}, form=True)
     return res["access_token"]
-def analyze_channel_and_update_scores(token, state):
-    hdrs = {"Authorization": "Bearer " + token}
+def analyze_platforms(yt_token, state):
+    hdrs = {"Authorization": "Bearer " + yt_token}
     ch = http_json(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "youtube" + SLASH + "v3" + SLASH + "channels?part=statistics&mine=true", headers=hdrs)
     stats = first(ch.get("items", [dict()])).get("statistics", dict())
-    subs, total_views = int(stats.get("subscriberCount", 0)), int(stats.get("viewCount", 0))
+    yt_subs, yt_views = int(stats.get("subscriberCount", 0)), int(stats.get("viewCount", 0))
     vids = [u["video_id"] for u in state.get("uploads", list())[-10:] if u.get("video_id")]
-    latest_info = "First upload today"
+    latest_yt = "First upload today"
     if vids:
         vres = http_json(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "youtube" + SLASH + "v3" + SLASH + "videos?part=statistics&id=" + ",".join(vids), headers=hdrs)
         vmap = {it["id"]: it.get("statistics", dict()) for it in vres.get("items", list())}
@@ -57,8 +59,19 @@ def analyze_channel_and_update_scores(token, state):
                 u["views"], u["likes"] = vw, lk
                 state["scores"][u["niche"]] = max(state["scores"].get(u["niche"], 1), vw + (lk * 10) + 1)
         last_u = state["uploads"][-1]
-        latest_info = f"{last_u.get('views', 0)} views, {last_u.get('likes', 0)} likes ({last_u.get('niche', '')})"
-    return subs, total_views, latest_info
+        latest_yt = f"{last_u.get('views', 0)} views, {last_u.get('likes', 0)} likes ({last_u.get('niche', '')})"
+    fb_followers, fb_latest = 0, "First FB Reel today"
+    if FB_PAGE_ID and FB_TOKEN:
+        try:
+            pg = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + FB_PAGE_ID + "?fields=followers_count,fan_count&access_token=" + urllib.parse.quote(FB_TOKEN))
+            fb_followers = int(pg.get("followers_count", pg.get("fan_count", 0)))
+            fb_vids = [u["fb_id"] for u in state.get("uploads", list())[-3:] if u.get("fb_id")]
+            if fb_vids:
+                fv = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + fb_vids[-1] + "?fields=views,likes.summary(true)&access_token=" + urllib.parse.quote(FB_TOKEN))
+                fb_latest = f"{fv.get('views', 0)} views, {fv.get('likes', dict()).get('summary', dict()).get('total_count', 0)} likes"
+        except Exception as e:
+            print("FB stats note:", e)
+    return yt_subs, yt_views, latest_yt, fb_followers, fb_latest
 def pick_best_topic(state):
     used = {u.get("topic_id") for u in state.get("uploads", list())}
     pool = [t for t in TOPICS if t[1] == SLOT and t[0] not in used] or [t for t in TOPICS if t[0] not in used] or [t for t in TOPICS if t[1] == SLOT] or TOPICS
@@ -121,11 +134,3 @@ async def render_mp4(niche, title, accent, bg_src, step_items, data):
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "final_short.mp4"], check=True)
 def upload_youtube_short(token, filepath, title, niche):
     meta = json.dumps({"snippet": {"title": f"{title} #Shorts #Tamil", "description": f"{title} | {niche} | Subscribe for daily Tamil health & skincare tips! #Shorts #TamilHealth #TamilSkincare", "categoryId": "26"}, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode("utf-8")
-    init_req = urllib.request.Request(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "upload" + SLASH + "youtube" + SLASH + "v3" + SLASH + "videos?uploadType=resumable&part=snippet,status", data=meta, headers={"Authorization": "Bearer " + token, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4"})
-    with urllib.request.urlopen(init_req, timeout=45) as resp: up_url = resp.headers["Location"]
-    with open(filepath, "rb") as vf: vbytes = vf.read()
-    up_req = urllib.request.Request(up_url, data=vbytes, headers={"Content-Type": "video/mp4"})
-    with urllib.request.urlopen(up_req, timeout=120) as uresp: return json.loads(uresp.read().decode("utf-8"))["id"]
-def send_telegram_report(filepath, report_text):
-    boundary = "----TamilAgentBoundary7MA4YWxkTrZu0gW"
-    with open(filepath, "rb") as vf: vbytes = vf.read()
