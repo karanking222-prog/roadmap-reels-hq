@@ -5,6 +5,12 @@ on:
     - cron: "30 2 * * *"
     - cron: "30 13 * * *"
   workflow_dispatch:
+    inputs:
+      preview_only:
+        description: "Send to Telegram ONLY (do not post live to YT/FB)"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -25,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install requests edge-tts Pillow moviepy==1.0.3 imageio-ffmpeg
 
       - name: Run Tamil Reels Autopilot
         env:
@@ -38,6 +44,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TG_REELS_TOKEN: ${{ secrets.TG_REELS_TOKEN }}
           TG_REELS_CHAT_ID: ${{ secrets.TG_REELS_CHAT_ID }}
+          PREVIEW_ONLY: ${{ github.event.inputs.preview_only || 'false' }}
         run: python run_agent.py
 
       - name: Save updated state
