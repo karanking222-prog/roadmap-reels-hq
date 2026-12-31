@@ -16,6 +16,7 @@ FB_PAGE = os.environ.get("FB_PAGE_ID", "").strip()
 FB_TOK = os.environ.get("FB_PAGE_TOKEN", "").strip()
 TG_TOKEN = os.environ.get("TG_REELS_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_REELS_CHAT_ID", "").strip()
+PREVIEW_ONLY = os.environ.get("PREVIEW_ONLY", "false").strip().lower() == "true"
 
 STATE_FILE = "agent_state.json"
 
@@ -97,7 +98,8 @@ def pick_topic(st):
         st["used_ids"] = list()
         pool = list(TOPICS)
     chosen = next(iter(pool))
-    st.setdefault("used_ids", list()).append(chosen.get("id"))
+    if not PREVIEW_ONLY:
+        st.setdefault("used_ids", list()).append(chosen.get("id"))
     return chosen, slot
 
 def build_synced_video(topic, seg_files, out_mp4):
@@ -122,6 +124,8 @@ def build_synced_video(topic, seg_files, out_mp4):
     video.write_videofile(out_mp4, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", threads=2, logger=None)
 
 def build_report(st, topic, slot, yt_id, fb_id, metrics):
+    if PREVIEW_ONLY:
+        return "PREVIEW ONLY (Not Published to YT/FB)\nTopic: " + topic.get("ta_title", "") + " (" + topic.get("niche", "") + ")\nCheck timing, photos, audio sync, and summary card."
     subs = metrics.get("subs", 0)
     views = metrics.get("views", 0)
     likes = metrics.get("likes", 0)
@@ -140,22 +144,25 @@ def build_report(st, topic, slot, yt_id, fb_id, metrics):
 
 def main():
     st = load_state()
-    yt_tok = get_yt_token(YT_ID, YT_SEC, YT_REF)
-    metrics = fetch_yt_metrics(yt_tok, st)
+    yt_tok = "" if PREVIEW_ONLY else get_yt_token(YT_ID, YT_SEC, YT_REF)
+    metrics = {"subs": 0, "views": 0, "likes": 0} if PREVIEW_ONLY else fetch_yt_metrics(yt_tok, st)
     topic, slot = pick_topic(st)
-    print("Selected:", topic.get("id"), "Slot:", slot)
+    print("Selected:", topic.get("id"), "Slot:", slot, "Preview:", PREVIEW_ONLY)
     lines = build_spoken_segments(topic)
     seg_files = asyncio.run(synth_segments(lines))
     build_synced_video(topic, seg_files, "final_short.mp4")
-    title = topic.get("ta_title", "") + " #Shorts #TamilHealth #TamilTips"
-    desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("steps", list())) + "\n\n#TamilShorts #TamilReels #HealthyTamil"
-    yt_id = upload_youtube_short(yt_tok, "final_short.mp4", title, desc)
-    fb_id = upload_facebook_reel(FB_PAGE, FB_TOK, "final_short.mp4", desc)
-    if yt_id:
-        st.setdefault("recent_videos", list()).append({"video_id": yt_id, "niche": topic.get("niche", "")})
-        st["recent_videos"] = st["recent_videos"][-20:]
-    st["runs"] = st.get("runs", 0) + 1
-    save_state(st)
+    if PREVIEW_ONLY:
+        yt_id, fb_id = "PREVIEW", "PREVIEW"
+    else:
+        title = topic.get("ta_title", "") + " #Shorts #TamilHealth #TamilTips"
+        desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("steps", list())) + "\n\n#TamilShorts #TamilReels #HealthyTamil"
+        yt_id = upload_youtube_short(yt_tok, "final_short.mp4", title, desc)
+        fb_id = upload_facebook_reel(FB_PAGE, FB_TOK, "final_short.mp4", desc)
+        if yt_id:
+            st.setdefault("recent_videos", list()).append({"video_id": yt_id, "niche": topic.get("niche", "")})
+            st["recent_videos"] = st["recent_videos"][-20:]
+        st["runs"] = st.get("runs", 0) + 1
+        save_state(st)
     report = build_report(st, topic, slot, yt_id, fb_id, metrics)
     send_telegram_report(TG_TOKEN, TG_CHAT_ID, "final_short.mp4", report)
     print("Done! YT:", yt_id, "FB:", fb_id)
