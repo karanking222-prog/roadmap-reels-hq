@@ -52,10 +52,6 @@ def analyze_platforms(yt_token, state):
         try:
             pg = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + FB_PAGE_ID + "?fields=followers_count,fan_count&access_token=" + urllib.parse.quote(FB_TOKEN))
             fb_followers = int(pg.get("followers_count", pg.get("fan_count", 0)))
-            fb_vids = [u["fb_id"] for u in state.get("uploads", list())[-3:] if u.get("fb_id")]
-            if fb_vids:
-                fv = http_json(HTTPS + "graph" + DOT + "facebook" + DOT + "com" + SLASH + "v21.0" + SLASH + fb_vids[-1] + "?fields=views,likes.summary(true)&access_token=" + urllib.parse.quote(FB_TOKEN))
-                fb_latest = f"{fv.get('views', 0)} views, {fv.get('likes', dict()).get('summary', dict()).get('total_count', 0)} likes"
         except Exception as e: print("FB stats note:", e)
     return yt_subs, yt_views, latest_yt, fb_followers, fb_latest
 def pick_best_topic(state):
@@ -116,4 +112,9 @@ async def render_mp4(niche, title, accent, bg_src, step_items, data):
         for c in clips: f.write(f"file '{c}'{NL}")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "final_short.mp4"], check=True)
 def upload_youtube_short(token, filepath, title, niche):
-    meta = json.dumps({"snippet": {"title": f"{title} #Shorts #Tamil", "description": f"{title} | {niche} | Subscribe for daily Tamil health & skincare tips! #Shorts #TamilHealth #TamilSkincare", "categoryId": "26"}, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode("utf-8")
+    meta = json.dumps({"snippet": {"title": f"{title} #Shorts #Tamil", "description": f"{title} | {niche} #Shorts #TamilHealth #TamilSkincare", "categoryId": "26"}, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode("utf-8")
+    q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status"})
+    init_req = urllib.request.Request(HTTPS + "www" + DOT + "googleapis" + DOT + "com" + SLASH + "upload" + SLASH + "youtube" + SLASH + "v3" + SLASH + "videos?" + q, data=meta, headers={"Authorization": "Bearer " + token, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4"})
+    with urllib.request.urlopen(init_req, timeout=45) as resp: up_url = resp.headers["Location"]
+    with open(filepath, "rb") as vf: vbytes = vf.read()
+    with urllib.request.urlopen(urllib.request.Request(up_url, data=vbytes, headers={"Content-Type": "video/mp4"}), timeout=120) as uresp: return json.loads(uresp.read().decode("utf-8"))["id"]
