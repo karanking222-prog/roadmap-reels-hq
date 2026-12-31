@@ -1,7 +1,8 @@
 import os, json, asyncio, datetime, requests, edge_tts
 from PIL import Image
 from moviepy.editor import AudioFileClip, ImageClip, concatenate_videoclips, concatenate_audioclips
-from agent_topics import TOPICS, get_niche_for_slot, download_photo, make_zoom_bg, render_step_overlay, render_summary_frame
+from agent_topics import TOPICS, get_niche_for_slot
+from video_renderer import download_photo, make_zoom_bg, render_step_overlay, render_summary_frame
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
 from qa_agents import agent_image_voice_check, agent_scene_topic_check, agent_final_master_check
 
@@ -91,8 +92,10 @@ def build_synced_video(topic, img_files, seg_files, out_mp4, prefix):
     n_steps = len(labels)
     clips = list()
     auds = [AudioFileClip(fn) for fn in seg_files]
-    a_title = next(iter(auds))
-    a_cta = auds[-1]
+    it_aud = iter(auds)
+    a_title = next(it_aud)
+    step_auds = [next(it_aud) for _ in range(n_steps)]
+    a_cta = next(it_aud)
     expected_dur = 0.0
     for idx, lbl in enumerate(labels):
         ov_file = prefix + "_ov_" + str(idx) + ".png"
@@ -101,7 +104,8 @@ def build_synced_video(topic, img_files, seg_files, out_mp4, prefix):
         render_step_overlay(topic.get("ta_title", ""), idx + 1, n_steps, lbl, ov_file)
         ov = Image.open(ov_file).convert("RGBA")
         Image.alpha_composite(bg, ov).convert("RGB").save(frame_file, quality=94)
-        seg_aud = concatenate_audioclips([a_title, auds[1]]) if idx == 0 else auds[idx + 1]
+        cur_aud = step_auds[idx]
+        seg_aud = concatenate_audioclips([a_title, cur_aud]) if idx == 0 else cur_aud
         dur = seg_aud.duration + 0.12
         expected_dur += dur
         clips.append(ImageClip(frame_file).set_duration(dur).set_audio(seg_aud))
@@ -120,9 +124,10 @@ def process_one_topic(topic, slot, is_live, yt_tok, st, metrics):
     lines = build_spoken_segments(topic)
     seg_files = asyncio.run(synth_segments(lines, tid))
     img_files = list()
+    photos = topic.get("photos", list())
     for idx in range(len(labels)):
         fn = tid + "_step_" + str(idx) + ".jpg"
-        purl = topic.get("photos", list())[idx] if idx < len(topic.get("photos", list())) else ""
+        purl = photos[idx] if idx < len(photos) else ""
         download_photo(purl, fn)
         img_files.append(fn)
 
