@@ -1,5 +1,5 @@
 import os, textwrap, requests
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 DOT = chr(46)
 SLASH = chr(47)
@@ -24,7 +24,7 @@ TOPICS = [
             "6. புரதம் நிறைந்த ஆரோக்கிய காலை உணவை எடுங்கள்",
             "7. அன்றைய முக்கிய இலக்குகளை 2 நிமிடம் திட்டமிடுங்கள்"
         ],
-        "photos": [px(416528), px(3768916), px(1295572), px(3822622), px(312418), px(1640777), px(669615)]
+        "photos": [px(416528), px(1292294), px(1295572), px(3822622), px(312418), px(1640777), px(669615)]
     },
     {
         "id": "home_belly_fitness",
@@ -45,7 +45,7 @@ TOPICS = [
     {
         "id": "natural_glow_skincare",
         "niche": "skincare",
-        "ta_title": "இயற்கை முறையில் முகம் பளபளக்க 7 வழிகள்",
+        "ta_title": "முகம் பளபளக்க 7 இயற்கை வழிகள்",
         "en_title": "7 Natural Glowing Skin Tips",
         "steps": [
             "1. தினமும் 3 லிட்டர் தண்ணீர் குடித்து சருமத்தை ஈரப்பதமாக்குங்கள்",
@@ -118,41 +118,53 @@ def fit_full_bleed(img_path):
     top = (nh - th) // 2
     return im.crop((left, top, left + tw, top + th))
 
+def draw_shadow_text(draw, pos, txt, font, fill):
+    x, y = pos
+    for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2), (2, 3)]:
+        draw.text((x + dx, y + dy), txt, font=font, fill=(8, 12, 18, 230))
+    draw.text((x, y), txt, font=font, fill=fill)
+
 def render_step_frame(img_path, title, step_num, total_steps, step_text, out_path):
     canvas = fit_full_bleed(img_path)
     overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    for y in range(0, 420):
-        alpha = int(195 * (1 - y / 420))
+    for y in range(0, 380):
+        alpha = int(190 * (1 - y / 380))
         draw.line([(0, y), (1080, y)], fill=(10, 15, 22, alpha))
-    for y in range(1320, 1920):
-        alpha = int(225 * ((y - 1320) / 600))
-        draw.line([(0, y), (1080, y)], fill=(10, 15, 22, alpha))
-    f_title = get_tamil_font(44)
+    for y in range(1220, 1920):
+        alpha = int(245 * ((y - 1220) / 700))
+        draw.line([(0, y), (1080, y)], fill=(8, 12, 18, alpha))
+    f_title = get_tamil_font(42)
     f_badge = get_tamil_font(34)
-    f_step = get_tamil_font(46)
-    draw.rounded_rectangle([(60, 85), (1020, 195)], radius=28, fill=(16, 120, 88, 220))
-    draw.text((90, 114), title, font=f_title, fill=(255, 255, 255, 255))
+    f_step = get_tamil_font(48)
+    tb = draw.textbbox((0, 0), title, font=f_title)
+    tw = min(tb[2] - tb[0] + 72, 980)
+    tx1 = (1080 - tw) // 2
+    draw.rounded_rectangle([(tx1, 82), (tx1 + tw, 186)], radius=28, fill=(16, 120, 88, 235))
+    draw.text((tx1 + 36, 108), title, font=f_title, fill=(255, 255, 255, 255))
     badge_txt = "படி " + str(step_num) + " / " + str(total_steps)
-    draw.rounded_rectangle([(60, 1410), (320, 1482)], radius=22, fill=(245, 166, 35, 240))
-    draw.text((92, 1424), badge_txt, font=f_badge, fill=(18, 22, 28, 255))
-    wrapped = textwrap.wrap(step_text, width=26)
-    ty = 1510
+    draw.rounded_rectangle([(60, 1380), (310, 1450)], radius=22, fill=(245, 166, 35, 245))
+    draw.text((90, 1393), badge_txt, font=f_badge, fill=(18, 22, 28, 255))
+    wrapped = textwrap.wrap(step_text, width=25)
+    ty = 1480
     for line in wrapped:
-        draw.text((64, ty), line, font=f_step, fill=(255, 255, 255, 255))
-        ty += 66
+        draw_shadow_text(draw, (62, ty), line, f_step, (255, 255, 255, 255))
+        ty += 68
     out = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
     out.save(out_path, quality=92)
 
 def render_summary_frame(title, steps, out_path):
     canvas = Image.new("RGB", (1080, 1920), (14, 34, 42))
     draw = ImageDraw.Draw(canvas)
-    f_head = get_tamil_font(46)
+    f_head = get_tamil_font(44)
     f_item = get_tamil_font(34)
     f_cta = get_tamil_font(40)
-    draw.rounded_rectangle([(55, 80), (1025, 195)], radius=28, fill=(22, 145, 105))
-    draw.text((85, 110), title, font=f_head, fill=(255, 255, 255))
-    y = 245
+    tb = draw.textbbox((0, 0), title, font=f_head)
+    tw = min(tb[2] - tb[0] + 72, 980)
+    tx1 = (1080 - tw) // 2
+    draw.rounded_rectangle([(tx1, 78), (tx1 + tw, 186)], radius=28, fill=(22, 145, 105))
+    draw.text((tx1 + 36, 106), title, font=f_head, fill=(255, 255, 255))
+    y = 235
     for s in steps:
         draw.rounded_rectangle([(55, y), (1025, y + 185)], radius=24, fill=(24, 54, 66))
         lines = textwrap.wrap(s, width=32)
@@ -161,6 +173,10 @@ def render_summary_frame(title, steps, out_path):
             draw.text((85, ly), ln, font=f_item, fill=(240, 248, 255))
             ly += 48
         y += 205
-    draw.rounded_rectangle([(120, 1730), (960, 1840)], radius=34, fill=(245, 166, 35))
-    draw.text((225, 1762), "Subscribe & Save  |  பகிருங்கள்", font=f_cta, fill=(18, 22, 28))
+    cta = "சேமிக்கவும்  |  பகிருங்கள்"
+    cb = draw.textbbox((0, 0), cta, font=f_cta)
+    cw = cb[2] - cb[0] + 90
+    cx1 = (1080 - cw) // 2
+    draw.rounded_rectangle([(cx1, 1730), (cx1 + cw, 1840)], radius=34, fill=(245, 166, 35))
+    draw.text((cx1 + 45, 1760), cta, font=f_cta, fill=(18, 22, 28))
     canvas.save(out_path, quality=92)
