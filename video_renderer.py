@@ -1,4 +1,4 @@
-import os, requests
+import os, textwrap, requests
 from PIL import Image, ImageDraw, ImageFont
 
 DOT = chr(46)
@@ -53,33 +53,49 @@ def draw_shadow_text(draw, pos, txt, font, fill):
         draw.text((x + dx, y + dy), txt, font=font, fill=(8, 12, 18, 240))
     draw.text((x, y), txt, font=font, fill=fill)
 
+def fit_title_font(draw, title, max_w=920):
+    for sz in:
+        f = get_tamil_font(sz)
+        tb = draw.textbbox((0, 0), title, font=f)
+        if (tb[2] - tb[0]) <= max_w:
+            return f, (tb[2] - tb[0]), (tb[3] - tb[1])
+    f = get_tamil_font(26)
+    tb = draw.textbbox((0, 0), title, font=f)
+    return f, (tb[2] - tb[0]), (tb[3] - tb[1])
+
 def render_step_overlay(title, step_num, total_steps, label_text, out_path):
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(ov)
     for y in range(0, 340):
         draw.line([(0, y), (1080, y)], fill=(10, 15, 22, int(185 * (1 - y / 340))))
-    for y in range(1320, 1920):
-        draw.line([(0, y), (1080, y)], fill=(8, 12, 18, int(245 * ((y - 1320) / 600))))
-    ft, fb, fl = get_tamil_font(38), get_tamil_font(34), get_tamil_font(52)
-    tb = draw.textbbox((0, 0), title, font=ft)
-    tw = min(tb[2] - tb[0] + 72, 1000)
+    for y in range(1280, 1920):
+        draw.line([(0, y), (1080, y)], fill=(8, 12, 18, int(245 * ((y - 1280) / 640))))
+    ft, raw_w, raw_h = fit_title_font(draw, title, 920)
+    tw = raw_w + 68
     tx1 = (1080 - tw) // 2
     draw.rounded_rectangle([(tx1, 82), (tx1 + tw, 182)], radius=28, fill=(16, 120, 88, 235))
-    draw.text((tx1 + 36, 108), title, font=ft, fill=(255, 255, 255, 255))
-    draw.rounded_rectangle([(60, 1450), (310, 1520)], radius=22, fill=(245, 166, 35, 245))
-    draw.text((90, 1463), "படி " + str(step_num) + " / " + str(total_steps), font=fb, fill=(18, 22, 28, 255))
-    draw_shadow_text(draw, (62, 1550), label_text, fl, (255, 255, 255, 255))
+    draw.text((tx1 + 34, 82 + (100 - raw_h) // 2 - 4), title, font=ft, fill=(255, 255, 255, 255))
+    fb = get_tamil_font(34)
+    lines = textwrap.wrap(label_text, width=22)
+    fl = get_tamil_font(46 if len(lines) > 1 else 50)
+    badge_y = 1410 if len(lines) > 1 else 1455
+    draw.rounded_rectangle([(60, badge_y), (310, badge_y + 70)], radius=22, fill=(245, 166, 35, 245))
+    draw.text((90, badge_y + 13), "படி " + str(step_num) + " / " + str(total_steps), font=fb, fill=(18, 22, 28, 255))
+    ly = badge_y + 92
+    for ln in lines[:2]:
+        draw_shadow_text(draw, (62, ly), ln, fl, (255, 255, 255, 255))
+        ly += 62
     ov.save(out_path)
 
 def render_summary_frame(title, labels, out_path):
     canvas = Image.new("RGB", (1080, 1920), (14, 34, 42))
     draw = ImageDraw.Draw(canvas)
-    fh, fi, fc = get_tamil_font(40), get_tamil_font(36), get_tamil_font(40)
-    tb = draw.textbbox((0, 0), title, font=fh)
-    tw = min(tb[2] - tb[0] + 72, 1000)
+    fh, raw_w, raw_h = fit_title_font(draw, title, 920)
+    tw = raw_w + 68
     tx1 = (1080 - tw) // 2
     draw.rounded_rectangle([(tx1, 78), (tx1 + tw, 182)], radius=28, fill=(22, 145, 105))
-    draw.text((tx1 + 36, 106), title, font=fh, fill=(255, 255, 255))
+    draw.text((tx1 + 34, 78 + (104 - raw_h) // 2 - 4), title, font=fh, fill=(255, 255, 255))
+    fi, fc = get_tamil_font(35), get_tamil_font(40)
     y = 240
     for idx, lbl in enumerate(labels):
         draw.rounded_rectangle([(65, y), (1015, y + 175)], radius=24, fill=(24, 54, 66))
