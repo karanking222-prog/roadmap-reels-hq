@@ -1,77 +1,5 @@
 ENGLISH_TOPICS = [
     {
-        "id": "women_saree_styling_1",
-        "niche": "women_hacks",
-        "lang": "ta",
-        "voice": "ta-IN-ValluvarNeural",
-        "ta_title": "புடவையில் ஸ்லிம்மாகவும் அழகாகவும் தெரிய 5 ரகசியங்கள்!",
-        "subtitle": "ஃபங்ஷன் மற்றும் ஆபீஸ் செல்லும் பெண்களுக்கான ஸ்டைல் டிப்ஸ்",
-        "labels": [
-            "சிறிய பார்டர் புடவை தேர்வு",
-            "நெருக்கமான மடிப்புகள்",
-            "அடர் நிற பிளவுஸ் மேட்ச்",
-            "நீளமான ஜிமிக்கி மற்றும் நெக்லஸ்",
-            "பின் தெரியாமல் பின் குத்தும் முறை"
-        ],
-        "voice_lines": [
-            "அகலமான பார்டர் புடவைக்கு பதிலாக சிறிய பார்டர் கொண்ட சில்க் அல்லது ஜார்ஜெட் புடவை கட்டினால் உயரமாகவும் ஸ்லிம்மாகவும் தெரிவீர்கள்!",
-            "முந்தானை மடிப்புகளை அகலமாக வைக்காமல் சிறியதாக நேர்த்தியாக மடித்து பின் செய்தால் தோள்பட்டை அழகாக எடுப்பாக தெரியும்!",
-            "வெளிர் நிற புடவைக்கு அடர் நிற பிளவுஸ் அணிவது உடலுக்கு அழகான வடிவத்தை கொடுத்து உங்களை இளமையாக காட்டும்!",
-            "கழுத்தை ஒட்டிய நெக்லஸ் தவிர்த்து சற்று நீளமான செயின் மற்றும் ஜிமிக்கி அணிந்தால் முகம் பொலிவாக தெரியும்!",
-            "சேஃப்டி பின் வெளியே தெரியாமல் பிளவுஸின் உள்பக்கமாக குத்தினால் புடவை நேர்த்தியாக நாள் முழுவதும் கலையாமல் இருக்கும்!"
-        ],
-        "queries": [
-            "indian woman saree fashion",
-            "silk saree fabric texture",
-            "indian bridal makeup woman",
-            "gold earrings jewelry indian",
-            "gold necklace jewelry closeup"
-        ],
-        "backups": [
-            "indian traditional woman",
-            "colorful silk fabric",
-            "indian woman portrait",
-            "indian gold earrings",
-            "gold jewelry ornament"
-        ]
-    },
-    {
-        "id": "women_jewellery_bag_1",
-        "niche": "women_hacks",
-        "lang": "ta",
-        "voice": "ta-IN-ValluvarNeural",
-        "ta_title": "பெண்களின் நகை மற்றும் ஹேண்ட்பேக் பளபளக்க 5 டிப்ஸ்!",
-        "subtitle": "விலையுயர்ந்த பொருட்களை புதிது போல பாதுகாக்கும் வழிகள்",
-        "labels": [
-            "கவரிங் நகை கருக்காமல் இருக்க",
-            "வெள்ளி கொலுசு பளபளக்க",
-            "சிக்கிய செயினை எளிதில் பிரிக்க",
-            "ஹேண்ட்பேக் வடிவம் மாறாமல் இருக்க",
-            "லிப்ஸ்டிக் உடையாமல் இருக்க"
-        ],
-        "voice_lines": [
-            "கவரிங் நகைகளை பஞ்சில் சுற்றி ஜிப்லாக் கவரில் வைத்தால் காற்று படாமல் பல வருடங்கள் புதிது போல மின்னும்!",
-            "கருத்த வெள்ளி கொலுசு மீது டூத்பேஸ்ட் தேய்த்து ஐந்து நிமிடம் கழித்து கழுவினால் உடனே பளபளப்பாக மாறிவிடும்!",
-            "மெல்லிய செயின் சிக்கிக் கொண்டால் அதன் மீது சிறிது பேபி பவுடர் தூவி ஊசியால் பிரித்தால் நொடியில் பிரிந்துவிடும்!",
-            "பயன்படுத்தாத ஹேண்ட்பேக்கின் உள்ளே பழைய நியூஸ்பேப்பர் சுருட்டி வைத்தால் பையின் வடிவம் சுருங்காமல் புதிது போல இருக்கும்!",
-            "வெயில் காலத்தில் லிப்ஸ்டிக் உருகாமல் இருக்க பயன்படுத்துவதற்கு முன் பத்து நிமிடம் ஃபிரிட்ஜில் வைத்து எடுங்கள்!"
-        ],
-        "queries": [
-            "gold jewelry box woman",
-            "silver anklet bracelet",
-            "gold chain necklace",
-            "woman leather handbag",
-            "red lipstick makeup"
-        ],
-        "backups": [
-            "jewelry organizer",
-            "silver jewelry",
-            "delicate necklace",
-            "fashion handbag",
-            "cosmetics lipstick"
-        ]
-    },
-    {
         "id": "women_homemaker_kitchen_1",
         "niche": "women_hacks",
         "lang": "ta",
@@ -79,11 +7,11 @@ ENGLISH_TOPICS = [
         "ta_title": "இல்லத்தரசிகளின் சமையல் வேலையை பாதியாக்கும் 5 ஹேக்ஸ்!",
         "subtitle": "சமையலறையில் நேரத்தையும் உழைப்பையும் மிச்சப்படுத்துங்கள்",
         "labels": [
-            "பால் பொங்கி வழியாமல் தடுக்க",
+            "பாத்திரத்தில் பால் பொங்காமல் தடுக்க",
             "5 வினாடியில் பூண்டு உரிக்க",
             "இட்லி பஞ்சு போல மென்மையாக",
             "வெங்காயம் நறுக்கும்போது கண்ணீர் வராமல்",
-            "மிக்ஸி பிளேடு கூர்மையாக"
+            "மிக்ஸி ஜார் பிளேடு கூர்மையாக"
         ],
         "voice_lines": [
             "பால் காய்ச்சும் பாத்திரத்தின் மேல் ஒரு உலர்ந்த மரக்கரண்டியை குறுக்கே வைத்தால் நுரை உடைந்து பால் வெளியே பொங்காது!",
@@ -93,18 +21,68 @@ ENGLISH_TOPICS = [
             "மாதம் ஒருமுறை மிக்ஸி ஜாரில் கல் உப்பு போட்டு முப்பது வினாடி ஓடவிட்டால் பிளேடு புதிது போல கூர்மையாகிவிடும்!"
         ],
         "queries": [
-            "pouring fresh milk glass",
+            "cooking pot boiling stove",
             "fresh garlic cloves",
-            "south indian idli breakfast",
-            "red onions whole fresh",
-            "kitchen blender spices"
+            "south indian idli sambar",
+            "sliced red onions",
+            "blender smoothie mixer"
         ],
         "backups": [
-            "milk jug pouring",
-            "garlic bulbs",
-            "indian breakfast plate",
-            "purple onion kitchen",
-            "kitchen appliances"
+            "saucepan stove cooking",
+            "garlic bulbs kitchen",
+            "indian idli plate",
+            "red onions cutting board",
+            "kitchen blender machine"
+        ],
+        "must_show": [
+            "Must show a cooking pot or saucepan on a stove—reject glasses of milk",
+            "Must show white garlic bulbs or cloves",
+            "Must show South Indian white steamed idli on a plate",
+            "Must show red or purple onions",
+            "Must show an electric kitchen blender or mixer jar—reject pressure cookers"
+        ]
+    },
+    {
+        "id": "women_festive_beauty_1",
+        "niche": "women_hacks",
+        "lang": "ta",
+        "voice": "ta-IN-ValluvarNeural",
+        "ta_title": "ஃபங்ஷனுக்கு முன் முகம் பளபளக்க 5 இயற்கை ரகசியங்கள்!",
+        "subtitle": "பார்லர் போகாமல் வீட்டிலேயே பிரைடல் க்ளோ பெறலாம்",
+        "labels": [
+            "கஸ்தூரி மஞ்சள் மற்றும் தயிர் பேக்",
+            "குளிர்ந்த ரோஸ் வாட்டர் டோனர்",
+            "மெஹந்தி அடர் சிவப்பாக பிடிக்க",
+            "கருவளையம் நீங்க வெள்ளரி சாறு",
+            "உதடு மென்மையாக தேன் ஸ்க்ரப்"
+        ],
+        "voice_lines": [
+            "ஃபங்ஷனுக்கு முதல் நாள் கஸ்தூரி மஞ்சளுடன் தயிர் கலந்து முகத்தில் பூசி கழுவினால் முகம் தங்கம் போல ஜொலிக்கும்!",
+            "தினமும் இரவு தூங்கும் முன் பஞ்சில் ரோஸ் வாட்டர் நனைத்து முகத்தை துடைத்தால் சருமம் புத்துணர்ச்சியுடன் இருக்கும்!",
+            "மெஹந்தி காய்ந்ததும் தண்ணீரில் கழுவாமல் கிராம்பு ஆவி பிடித்து தேங்காய் எண்ணெய் தடவினால் அடர் சிவப்பாக பிடிக்கும்!",
+            "கண்களுக்கு கீழே உள்ள கருவளையம் மறைய குளிர்ந்த வெள்ளரி துண்டுகளை பத்து நிமிடம் வைத்து எடுங்கள்!",
+            "சர்க்கரையுடன் சிறிது தேன் கலந்து உதட்டில் மென்மையாக தேய்த்தால் வறட்சி நீங்கி உதடு இயற்கையாக சிவப்பாகும்!"
+        ],
+        "queries": [
+            "yellow turmeric powder bowl",
+            "pink rose petals water",
+            "indian bride henna hands",
+            "fresh cucumber slices",
+            "honey dipper golden jar"
+        ],
+        "backups": [
+            "turmeric spice spoon",
+            "pink roses spa",
+            "mehendi henna design",
+            "cucumber spa facial",
+            "natural honey bowl"
+        ],
+        "must_show": [
+            "Must show yellow turmeric powder in a bowl or spoon",
+            "Must show pink rose petals or rose water",
+            "Must show henna or mehendi patterns on hands",
+            "Must show green cucumber slices",
+            "Must show golden honey in a jar or spoon"
         ]
     }
 ]
