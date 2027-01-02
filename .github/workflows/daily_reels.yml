@@ -7,13 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Mode: preview_all (all 6 niches to TG), preview_one, or live"
+        description: "Pick one niche to preview fast, preview_all, or live"
         required: false
-        default: "preview_all"
+        default: "fitness"
         type: choice
         options:
+          - fitness
+          - health
+          - skincare
+          - haircare
+          - ai_tools
+          - finance
           - preview_all
-          - preview_one
           - live
 
 permissions:
