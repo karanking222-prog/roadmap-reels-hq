@@ -10,7 +10,7 @@ ENGLISH_TOPICS = [
             "சிறிய பார்டர் புடவை தேர்வு",
             "நெருக்கமான மடிப்புகள்",
             "அடர் நிற பிளவுஸ் மேட்ச்",
-            "நீளமான ஜிமிக்கி & நெக்லஸ்",
+            "நீளமான ஜிமிக்கி மற்றும் நெக்லஸ்",
             "பின் தெரியாமல் பின் குத்தும் முறை"
         ],
         "voice_lines": [
@@ -23,16 +23,16 @@ ENGLISH_TOPICS = [
         "queries": [
             "indian woman saree fashion",
             "silk saree fabric texture",
-            "indian jewelry earrings gold",
-            "woman traditional dress",
-            "indian bridal makeup woman"
+            "indian bridal makeup woman",
+            "gold earrings jewelry indian",
+            "gold necklace jewelry closeup"
         ],
         "backups": [
             "indian traditional woman",
             "colorful silk fabric",
-            "gold necklace jewelry",
-            "woman ethnic wear",
-            "indian woman portrait"
+            "indian woman portrait",
+            "indian gold earrings",
+            "gold jewelry ornament"
         ]
     },
     {
@@ -40,7 +40,7 @@ ENGLISH_TOPICS = [
         "niche": "women_hacks",
         "lang": "ta",
         "voice": "ta-IN-ValluvarNeural",
-        "ta_title": "பெண்களின் நகை & ஹேண்ட்பேக் பளபளக்க 5 டிப்ஸ்!",
+        "ta_title": "பெண்களின் நகை மற்றும் ஹேண்ட்பேக் பளபளக்க 5 டிப்ஸ்!",
         "subtitle": "விலையுயர்ந்த பொருட்களை புதிது போல பாதுகாக்கும் வழிகள்",
         "labels": [
             "கவரிங் நகை கருக்காமல் இருக்க",
@@ -93,17 +93,17 @@ ENGLISH_TOPICS = [
             "மாதம் ஒருமுறை மிக்ஸி ஜாரில் கல் உப்பு போட்டு முப்பது வினாடி ஓடவிட்டால் பிளேடு புதிது போல கூர்மையாகிவிடும்!"
         ],
         "queries": [
-            "boiling milk pot kitchen",
+            "pouring fresh milk glass",
             "fresh garlic cloves",
             "south indian idli breakfast",
-            "chopping red onions kitchen",
+            "red onions whole fresh",
             "kitchen blender spices"
         ],
         "backups": [
-            "cooking pot stove",
+            "milk jug pouring",
             "garlic bulbs",
             "indian breakfast plate",
-            "fresh onions",
+            "purple onion kitchen",
             "kitchen appliances"
         ]
     }
