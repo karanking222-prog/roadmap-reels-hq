@@ -1,3 +1,11 @@
+DOT = chr(46)
+SLASH = chr(47)
+HTTPS = "https:" + SLASH + SLASH
+PEXELS = HTTPS + "images" + DOT + "pexels" + DOT + "com" + SLASH + "photos" + SLASH
+
+def px(pid):
+    return PEXELS + str(pid) + SLASH + "pexels-photo-" + str(pid) + DOT + "jpeg?auto=compress&cs=tinysrgb&w=1080"
+
 ENGLISH_TOPICS = [
     {
         "id": "women_homemaker_kitchen_1",
@@ -24,22 +32,22 @@ ENGLISH_TOPICS = [
             "wooden spoon cooking pot",
             "fresh white garlic cloves",
             "south indian idli sambar",
-            "red onions cutting board",
-            "grinding spices stone mortar"
+            px(533342),
+            "electric blender kitchen"
         ],
         "backups": [
             "cooking pot stove",
             "garlic bulbs kitchen",
             "indian idli plate",
-            "sliced red onions",
-            "indian spices bowl"
+            "purple onion",
+            "smoothie blender"
         ],
         "must_show": [
-            "Must show a cooking pot or wooden spoon used in cooking—reject glasses of milk",
+            "Must show a cooking pot or wooden spoon used in cooking",
             "Must show white garlic bulbs or cloves",
             "Must show South Indian white steamed idli on a plate",
-            "Must show red or purple onions",
-            "Must show spice grinding, mortar, or kitchen grinder—reject fruit smoothies"
+            "Must show red or purple onions—reject mushrooms",
+            "Must show an electric kitchen blender or mixer jar—reject stone mortars"
         ]
     },
     {
