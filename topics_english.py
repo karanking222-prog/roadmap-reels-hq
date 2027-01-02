@@ -8,66 +8,41 @@ def px(pid):
 
 ENGLISH_TOPICS = [
     {
-        "id": "women_kitchen_hacks_1",
+        "id": "tamil_viral_kitchen_1",
         "niche": "women_hacks",
-        "lang": "en",
-        "voice": "en-US-JennyNeural",
-        "ta_title": "4 Genius Kitchen Hacks Every Woman Needs",
-        "subtitle": "Save time, mess & money in your kitchen today",
+        "lang": "ta",
+        "voice": "ta-IN-ValluvarNeural",
+        "ta_title": "99% பெண்களுக்கு தெரியாத 3 கிச்சன் மேஜிக்!",
+        "subtitle": "பார்த்த உடனே சமையலறையில் முயற்சி செய்து பாருங்கள்",
         "labels": [
-            "Stop Pots Boiling Over",
-            "Peel Garlic In 5 Seconds",
-            "Keep Herbs Fresh 2 Weeks",
-            "Remove Fridge Odor Fast"
+            "மரக்கரண்டி மேஜிக்!",
+            "15 வினாடி பூண்டு ரகசியம்!",
+            "உப்பு கட்டி ஆகாமல் இருக்க!"
         ],
         "voice_lines": [
-            "Place a dry wooden spoon across a boiling pot—the wood breaks surface bubbles so milk or pasta water never overflows.",
-            "Microwave a whole garlic bulb for fifteen seconds—the cloves slide right out of their skins with zero effort.",
-            "Wrap fresh coriander or mint in a damp paper towel inside an airtight box to keep it crisp for two weeks.",
-            "Place a small open bowl of baking soda at the back of your fridge to absorb strong food odors overnight."
+            "பால் காய்ச்சும் பாத்திரத்தின் மேல் ஒரு உலர்ந்த மரக்கரண்டியை குறுக்கே வையுங்கள்! சூடான நுரை மரத்தில் பட்டவுடன் உடைந்து பால் ஒரு சொட்டு கூட வெளியே பொங்காது.",
+            "முழு பூண்டை வெறும் பதினைந்து வினாடிகள் சூடான வாணலியில் புரட்டி எடுங்கள்! கத்தி இல்லாமலேயே பூண்டு தோல் தானாக கழன்று கொட்டும்.",
+            "மழைக்காலத்தில் உப்பு டப்பாவில் பத்து அரிசி மணிகளை போட்டு வையுங்கள்! அரிசி ஈரப்பதத்தை உறிஞ்சி உப்பை எப்போதும் உதிரியாக வைத்திருக்கும்."
         ],
-        "photos": [px(4259140), px(4197493), px(4198023), px(5824901)]
+        "photos": [px(416528), px(1435904), px(1640777)]
     },
     {
-        "id": "women_wardrobe_hacks_1",
+        "id": "tamil_viral_home_2",
         "niche": "women_hacks",
-        "lang": "en",
-        "voice": "en-US-JennyNeural",
-        "ta_title": "4 Smart Clothing & Bag Hacks For Women",
-        "subtitle": "Look polished in half the time every morning",
+        "lang": "ta",
+        "voice": "ta-IN-ValluvarNeural",
+        "ta_title": "வீட்டில் எல்லோரையும் ஆச்சரியப்படுத்தும் 3 ஸ்மார்ட் ஹேக்ஸ்!",
+        "subtitle": "இன்றே வீட்டில் செய்து பாருங்கள், பலன் உடனே தெரியும்",
         "labels": [
-            "Fix Stuck Zipper Instantly",
-            "Remove Makeup Stains Fast",
-            "De-Wrinkle Without Ironing",
-            "Double Closet Hanger Space"
+            "கண்ணாடி பளபளக்க நியூஸ்பேப்பர்!",
+            "சிக்கிய ஜிப் 3 வினாடியில் சரியாகும்!",
+            "எலுமிச்சை ஐஸ் கியூப் ரகசியம்!"
         ],
         "voice_lines": [
-            "Rub a plain bar of soap or pencil tip along a stuck handbag or dress zipper—it glides smoothly in seconds.",
-            "Dab a drop of micellar water on a cotton pad to lift foundation or lipstick smudges off collars without washing.",
-            "Hang wrinkled outfits in the bathroom during a hot shower—the steam relaxes fabric creases in ten minutes.",
-            "Slide a soda can tab over one hanger hook to hang a second outfit vertically and double your closet space."
+            "கண்ணாடி மற்றும் ஜன்னல்களை துணிக்கு பதிலாக பழைய நியூஸ்பேப்பரில் லேசாக தண்ணீர் தெளித்து துடையுங்கள்! ஒரு கீறல் கூட இல்லாமல் புதிது போல மின்னும்.",
+            "ஹேண்ட்பேக் அல்லது உடை ஜிப் சிக்கிக் கொண்டால் பென்சில் முனையை அதன் மீது தேயுங்கள்! பென்சிலில் உள்ள கிராஃபைட் ஜிப்பை மூன்று வினாடியில் வழுக்க வைக்கும்.",
+            "மீதமான எலுமிச்சை சாறை ஐஸ் ட்ரேயில் ஊற்றி உறைய வையுங்கள்! சமையல் முடிந்ததும் சிங்க்கில் ஒரு கியூப் போட்டால் துர்நாற்றம் உடனே மறையும்."
         ],
-        "photos": [px(1152077), px(3373736), px(996329), px(325876)]
-    },
-    {
-        "id": "women_work_study_hacks_1",
-        "niche": "women_hacks",
-        "lang": "en",
-        "voice": "en-US-JennyNeural",
-        "ta_title": "4 Smart Routines For Busy Working & Studying Women",
-        "subtitle": "Stay organized at home, college, and work",
-        "labels": [
-            "The 10-Minute Night Reset",
-            "2-Minute Morning Outfit Rule",
-            "45-Min Deep Focus Timer",
-            "Sunday 20-Min Meal Prep"
-        ],
-        "voice_lines": [
-            "Spend ten minutes every night clearing your desk and kitchen counter so you wake up to zero morning stress.",
-            "Pick your outfit, bag, and water bottle before bed to save twenty rushed minutes every morning.",
-            "Work or study in focused forty-five-minute blocks with your phone in another room to finish twice as fast.",
-            "Chop base vegetables and soak lentils every Sunday evening so weekday cooking takes under fifteen minutes."
-        ],
-        "photos": [px(669615), px(3735657), px(4145190), px(1640777)]
+        "photos": [px(3735657), px(1152077), px(1435735)]
     }
 ]
