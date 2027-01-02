@@ -15,9 +15,9 @@ ENGLISH_TOPICS = [
             "Turn long podcasts and books into five-bullet action notes you can review in sixty seconds.",
             "Dedicate thirty minutes daily to testing new AI workflows—small daily upgrades compound into massive speed."
         ],
-        "visual_modes": ["image", "image", "image", "image", "image", "image", "image"],
-        "queries": ["artificial intelligence laptop", "email inbox laptop", "online learning computer", "writing document laptop", "calendar schedule desk", "digital notes tablet", "futuristic workspace ai"],
-        "ai_prompts": ["futuristic glowing AI task checklist hologram over modern laptop desk dark blue", "clean inbox zero email summary glowing interface dark mode screen", "modern student learning with glowing AI neural network interface", "glowing holographic text editor polishing document on sleek laptop", "neon cyan weekly time block calendar dashboard on dark screen", "glowing digital knowledge cards floating above tablet dark background", "sleek dark cyber workspace with glowing AI assistant orb"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["coding laptop screen", "typing laptop office", "student studying laptop", "writing document desk", "calendar planner desk", "reading book notes", "futuristic technology network"],
+        "ai_prompts": ["laptop programming", "business email laptop", "online study computer", "office workspace laptop", "desk calendar schedule", "study notes book", "digital technology screen"]
     },
     {
         "id": "finance_smart_saving",
@@ -35,8 +35,8 @@ ENGLISH_TOPICS = [
             "Automate a monthly index fund investment so your money grows steadily even while you sleep.",
             "Lock in health and term insurance early so one medical emergency never wipes out years of hard-earned savings."
         ],
-        "visual_modes": ["image", "image", "image", "image", "image", "image", "image"],
-        "queries": ["saving money jar", "budget financial chart", "emergency fund vault", "cut credit card", "expense tracking phone", "stock market growth", "family protection shield"],
-        "ai_prompts": ["gold coins and currency flowing into sleek glass savings vault navy gold", "clean minimalist 50 30 20 financial pie chart glowing gold on dark navy", "illuminated steel emergency safety vault protecting golden reserve", "scissors cutting high interest credit card dark dramatic lighting", "sleek smartphone showing clean expense tracker dashboard navy gold", "golden upward compounding growth chart illuminated on dark navy", "glowing golden shield protecting family home financial security"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["counting money cash", "financial budget calculator", "piggy bank coins", "credit card payment", "smartphone finance app", "stock market chart", "happy family home"],
+        "ai_prompts": ["saving money coins", "budget planning desk", "coins savings jar", "credit card wallet", "mobile banking phone", "trading chart screen", "family house keys"]
     }
 ]
