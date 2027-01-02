@@ -1,9 +1,9 @@
-from video_renderer import px
-
 TOPICS = [
     {
         "id": "health_morning_secrets",
         "niche": "health",
+        "lang": "ta",
+        "voice": "ta-IN-PallaviNeural",
         "ta_title": "ஆரோக்கியமாக வாழ 7 காலை ரகசியங்கள்",
         "labels": ["2 கிளாஸ் வெந்நீர்", "காலை 8 மணி வெயில்", "5 ஊறவைத்த பாதாம்", "5 நிமிட பிராணாயாமம்", "வெறும் வயிற்றில் டீ வேண்டாம்", "புரத காலை உணவு", "இன்றைய 3 இலக்குகள்"],
         "voice_lines": [
@@ -15,11 +15,15 @@ TOPICS = [
             "காலை உணவில் முட்டை அல்லது முளைகட்டிய பயறு சேர்ப்பது மதியம் வரை சோர்வில்லாமல் வைத்திருக்கும்.",
             "அன்றைய நாளில் முடிக்க வேண்டிய மூன்று முக்கிய வேலைகளை எழுதி வைத்து நாளை தொடங்குங்கள்."
         ],
-        "photos": [px(416528), px(3768916), px(1295572), px(3822622), px(312418), px(1640777), px(733856)]
+        "visual_modes": ["video", "video", "image", "video", "video", "image", "video"],
+        "queries": ["pouring water glass", "morning walk sunlight", "almonds nuts bowl", "meditation breathing", "morning coffee cup", "healthy breakfast plate", "writing notebook planner"],
+        "ai_prompts": ["pouring clear warm water into glass morning light", "person walking park golden sunrise sunlight", "soaked peeled almonds walnuts wooden bowl", "person meditating peaceful morning breath", "steaming coffee cup morning table", "healthy protein breakfast eggs sprouts bowl", "writing daily goals checklist notebook desk"]
     },
     {
         "id": "fitness_home_fatburn",
         "niche": "fitness",
+        "lang": "ta",
+        "voice": "ta-IN-PallaviNeural",
         "ta_title": "ஜிம் போகாமல் உடல் எடை குறைக்க 7 வழிகள்",
         "labels": ["2 நிமிட வார்ம்-அப்", "15 ஸ்குவாட்ஸ்", "40 வினாடி பிளாங்க்", "12 புஷ்-அப்", "15 லஞ்சஸ்", "45 வினாடி ஜம்பிங் ஜாக்ஸ்", "2 நிமிட ஸ்ட்ரெச்சிங்"],
         "voice_lines": [
@@ -31,13 +35,17 @@ TOPICS = [
             "நாற்பத்தைந்து வினாடிகள் ஜம்பிங் ஜாக்ஸ் செய்வது இதய துடிப்பை உயர்த்தி வளர்சிதை மாற்றத்தை வேகமாக்கும்.",
             "முடிவில் இரண்டு நிமிடம் ஸ்ட்ரெச்சிங் செய்வது தசை வலியை தடுத்து உடலுக்கு புத்துணர்ச்சி தரும்."
         ],
-        "photos": [px(4056723), px(4498606), px(3823039), px(4162487), px(4498574), px(3768593), px(4056535)]
+        "visual_modes": ["video", "video", "video", "video", "video", "video", "video"],
+        "queries": ["jogging warmup fitness", "squats workout exercise", "plank core workout", "pushups workout floor", "lunges fitness workout", "jumping jacks cardio", "stretching yoga mat"],
+        "ai_prompts": ["person light jogging warmup home", "person doing squats exercise mat", "person holding plank core exercise", "person doing pushups home workout", "person doing lunges leg exercise", "person doing jumping jacks cardio", "person stretching after workout mat"]
     },
     {
         "id": "skincare_glass_glow",
         "niche": "skincare",
+        "lang": "ta",
+        "voice": "ta-IN-PallaviNeural",
         "ta_title": "30 நாளில் முகம் பளபளக்க 7 ரகசியங்கள்",
-        "labels": ["தினமும் 3 லிட்டர் நீர்", "சுத்தமான கற்றாழை ஜெல்", "இயற்கை ஃபேஸ் பேக்", "சன்ஸ்கிரீன் பாதுகாப்பு", "இரவு முக சுத்தம்", "வைட்டமின் சி பழங்கள்", "8 மணி நேர தூக்கம்"],
+        "labels": ["தினமும் 3 லிட்டர் நீர்", "சுத்தமான கற்றாழை ஜெல்", "கடலை மாவு தயிர் பேக்", "சன்ஸ்கிரீன் பாதுகாப்பு", "இரவு முக சுத்தம்", "வைட்டமின் சி பழங்கள்", "8 மணி நேர தூக்கம்"],
         "voice_lines": [
             "தினமும் மூன்று லிட்டர் தண்ணீர் குடிப்பது சரும வறட்சியை நீக்கி உள்ளிருந்து இயற்கை பொலிவு தரும்.",
             "சுத்தமான கற்றாழை ஜெல்லை முகத்தில் தடவி பதினைந்து நிமிடம் கழித்து கழுவினால் சருமம் குளிர்ச்சியாகும்.",
@@ -47,11 +55,15 @@ TOPICS = [
             "ஆரஞ்சு, நெல்லிக்காய் போன்ற வைட்டமின் சி பழங்கள் சருமத்தில் கொலாஜன் உற்பத்தியை இயற்கையாக அதிகரிக்கும்.",
             "தினமும் ஏழு முதல் எட்டு மணி நேரம் ஆழ்ந்து தூங்குவதே முகத்தை இளமையாக வைத்திருக்கும் ரகசியம்."
         ],
-        "photos": [px(416528), px(1634502), px(4046316), px(1029896), px(3762466), px(1435735), px(3771069)]
+        "visual_modes": ["video", "image", "image", "video", "video", "image", "video"],
+        "queries": ["drinking water glass", "aloe vera gel", "yogurt face mask", "applying sunscreen skin", "washing face water", "oranges citrus fruits", "sleeping peacefully bed"],
+        "ai_prompts": ["woman drinking pure water glowing skin", "fresh green aloe vera leaf clear gel macro", "natural turmeric yogurt face pack ceramic bowl", "applying sunscreen lotion glowing skin sunlight", "woman gently washing face clean water", "fresh sliced oranges and green gooseberries", "woman sleeping peacefully soft pillow night"]
     },
     {
         "id": "haircare_thick_roots",
         "niche": "haircare",
+        "lang": "ta",
+        "voice": "ta-IN-PallaviNeural",
         "ta_title": "முடி உதிர்வை நிறுத்த 7 சக்திவாய்ந்த வழிகள்",
         "labels": ["தேங்காய் எண்ணெய் மசாஜ்", "ஊறவைத்த வெந்தய பேக்", "கறிவேப்பிலை நெல்லிக்காய்", "குளிர்ந்த நீர் குளியல்", "ஈர முடியில் சீப்பு வேண்டாம்", "இரும்புச்சத்து உணவுகள்", "10 நிமிட தியானம்"],
         "voice_lines": [
@@ -63,42 +75,36 @@ TOPICS = [
             "முருங்கைக்கீரை மற்றும் பேரீச்சம்பழம் போன்ற இரும்புச்சத்து உணவுகள் புதிய முடி வளர்ச்சியை வேகமாக தூண்டும்.",
             "மன அழுத்தத்தை குறைக்க தினமும் பத்து நிமிடம் அமைதியாக தியானம் செய்வது முடி ஆரோக்கியத்திற்கு மிக அவசியம்."
         ],
-        "photos": [px(3993449), px(4046316), px(1640774), px(416528), px(3993324), px(1435735), px(3822622)]
+        "visual_modes": ["image", "image", "image", "video", "video", "image", "video"],
+        "queries": ["coconut oil hair", "fenugreek seeds bowl", "curry leaves fresh", "shower water drops", "brushing long hair", "spinach dates healthy", "meditation calm woman"],
+        "ai_prompts": ["coconut oil bowl with fresh coconut halves herbal", "soaked fenugreek seeds paste wooden bowl herbal", "fresh green curry leaves and Indian gooseberries", "clean cool water splash refreshing", "woman gently combing dry healthy long hair", "fresh green spinach leaves and dates bowl", "calm woman meditating peaceful room"]
     },
     {
         "id": "ai_daily_productivity",
         "niche": "ai_tools",
-        "ta_title": "நேரத்தை மிச்சப்படுத்தும் 7 ஏ.ஐ பழக்கங்கள்",
-        "labels": ["காலை வேலை பட்டியல்", "மின்னஞ்சல் சுருக்கம்", "புதிய திறன் கற்றல்", "கட்டுரை சரிபார்ப்பு", "நேர அட்டவணை", "குறிப்புகள் தொகுப்பு", "தினசரி 30 நிமிட பயிற்சி"],
+        "lang": "en",
+        "voice": "en-US-JennyNeural",
+        "ta_title": "7 AI Habits That Save 2 Hours Every Day",
+        "labels": ["Morning Task Prioritizer", "10-Second Email Summary", "Daily 15-Min Skill Sprint", "Instant Grammar Polish", "Weekly Time-Block Plan", "Smart Book Takeaways", "30-Min Tool Practice"],
         "voice_lines": [
-            "காலையில் உங்கள் முக்கிய வேலைகளை ஏ.ஐ உதவியுடன் வரிசைப்படுத்தினால் குழப்பமின்றி வேகமாக முடிக்கலாம்.",
-            "நீளமான மின்னஞ்சல்கள் மற்றும் ஆவணங்களை சில வினாடிகளில் சுருக்கமாக படித்து நேரத்தை மிச்சப்படுத்துங்கள்.",
-            "தினமும் பதினைந்து நிமிடம் ஏ.ஐ துணையுடன் புதிய ஆங்கில வார்த்தைகள் அல்லது தொழில்நுட்ப திறன்களை கற்றுக்கொள்ளுங்கள்.",
-            "முக்கிய கடிதங்கள் மற்றும் பதிவுகளை அனுப்பும் முன் இலக்கண பிழைகளை ஏ.ஐ மூலம் சரிபார்த்து தெளிவாக்குங்கள்.",
-            "படிப்பு அல்லது அலுவலக வேலைகளுக்கான வாராந்திர நேர அட்டவணையை துல்லியமாக திட்டமிட்டு பின்பற்றுங்கள்.",
-            "புத்தகங்கள் மற்றும் வீடியோக்களில் கற்ற முக்கிய கருத்துக்களை சிறிய குறிப்புகளாக சேமித்து வைத்துக்கொள்ளுங்கள்.",
-            "தினமும் முப்பது நிமிடம் புதிய ஏ.ஐ கருவிகளை பயன்படுத்தி பழகுவது உங்கள் எதிர்கால வளர்ச்சிக்கு பெரிதும் உதவும்."
+            "Start every morning by letting AI rank your top three high-impact tasks so you never waste energy guessing.",
+            "Summarize long emails and fifty-page reports in ten seconds so you only read what actually matters.",
+            "Spend fifteen minutes each morning using AI as a personal tutor to master one new career skill.",
+            "Run important emails and proposals through AI before sending to make your writing sharp and persuasive.",
+            "Generate a realistic weekly time-block schedule every Sunday night so deep work stays protected.",
+            "Turn long podcasts and books into five-bullet action notes you can review in sixty seconds.",
+            "Dedicate thirty minutes daily to testing new AI workflows—small daily upgrades compound into massive speed."
         ],
-        "photos": [px(1181244), px(1181675), px(4145190), px(590022), px(733856), px(669615), px(3184291)]
+        "visual_modes": ["image", "image", "image", "image", "image", "image", "image"],
+        "queries": ["artificial intelligence laptop", "email inbox laptop", "online learning computer", "writing document laptop", "calendar schedule desk", "digital notes tablet", "futuristic workspace ai"],
+        "ai_prompts": ["futuristic glowing AI task checklist hologram over modern laptop desk dark blue", "clean inbox zero email summary glowing interface dark mode screen", "modern student learning with glowing AI neural network interface", "glowing holographic text editor polishing document on sleek laptop", "neon cyan weekly time block calendar dashboard on dark screen", "glowing digital knowledge cards floating above tablet dark background", "sleek dark cyber workspace with glowing AI assistant orb"]
     },
     {
         "id": "finance_smart_saving",
         "niche": "finance",
-        "ta_title": "மாத சம்பளத்தில் பணம் சேமிக்க 7 விதிகள்",
-        "labels": ["முதலில் 20% சேமிப்பு", "50-30-20 பட்ஜெட்", "அவசர கால நிதி", "தேவையற்ற கடன் தவிர்ப்பு", "தினசரி செலவு கணக்கு", "மாதாந்திர முதலீடு", "காப்பீடு பாதுகாப்பு"],
+        "lang": "en",
+        "voice": "en-US-GuyNeural",
+        "ta_title": "7 Money Rules That Build Real Wealth",
+        "labels": ["Save 20% First", "The 50-30-20 Budget", "6-Month Emergency Fund", "Zero High-Interest Debt", "Track Every Rupee", "Automate Monthly SIP", "Protect With Insurance"],
         "voice_lines": [
-            "சம்பளம் வந்தவுடன் செலவு செய்யும் முன் குறைந்தது இருபது சதவீத பணத்தை தனியாக சேமிப்பு கணக்கிற்கு மாற்றுங்கள்.",
-            "வருமானத்தில் ஐம்பது சதவீதம் அத்தியாவசிய தேவைக்கும் முப்பது சதவீதம் விருப்பத்திற்கும் இருபது சதவீதம் சேமிப்பிற்கும் ஒதுக்குங்கள்.",
-            "ஆறு மாத குடும்ப செலவிற்கு தேவையான பணத்தை அவசர கால நிதியாக எப்போதும் பாதுகாப்பாக வைத்திருங்கள்.",
-            "ஆடம்பர பொருட்களுக்காக கிரெடிட் கார்டு மற்றும் தேவையற்ற இ.எம்.ஐ கடன்களை வாங்குவதை முற்றிலும் தவிருங்கள்.",
-            "தினமும் செய்யும் சிறிய செலவுகளை குறிப்பெடுத்து வந்தால் மாதம் முடிவில் வீண் செலவுகளை எளிதாக குறைக்கலாம்.",
-            "சிறிய தொகையாக இருந்தாலும் மாதம் தவறாமல் எஸ்.ஐ.பி முதலீட்டில் சேர்ப்பது நீண்ட காலத்தில் பெரிய செல்வம் தரும்.",
-            "குடும்பத்திற்கு தேவையான மருத்துவ காப்பீடு வைத்திருப்பது திடீர் மருத்துவ செலவுகளால் சேமிப்பு கரையாமல் காக்கும்."
-        ],
-        "photos": [px(4386431), px(669615), px(3943716), px(4386321), px(590022), px(6801648), px(4386466)]
-    }
-]
-
-def get_niche_for_slot(slot, scores):
-    pool = ["health", "fitness", "ai_tools", "finance"] if slot == "morning" else ["skincare", "haircare"]
-    return max(pool, key=lambda n: float(scores.get(n, 0)))
+            "Pay yourself first by moving at least twenty percent of your paycheck into savings the exact day it arrives.",
