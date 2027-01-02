@@ -1,7 +1,7 @@
-import os, json, asyncio, datetime, requests, edge_tts
+import os, json, asyncio, subprocess, requests, edge_tts
 from PIL import Image
-from moviepy.editor import AudioFileClip, ImageClip, concatenate_videoclips
-from agent_topics import TOPICS, get_niche_for_slot
+from moviepy.editor import AudioFileClip, ImageClip, VideoFileClip, concatenate_videoclips
+from agent_topics import TOPICS
 from agent_visuals import fetch_verified_photo
 from niche_renderers import render_hook_cover, render_editorial_card, render_niche_summary
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
@@ -39,6 +39,14 @@ async def synth_segments(lines, voice, prefix):
         files.append(fn)
     return files
 
+def make_smooth_motion_clip(img_png, aud_clip, temp_mp4):
+    dur = aud_clip.duration + 0.12
+    frames = max(int(dur * 24), 24)
+    vf = "scale=2160:3840,zoompan=z='min(zoom+0.0008,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + str(frames) + ":s=1080x1920:fps=24"
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", img_png, "-vf", vf, "-t", str(round(dur, 3)), "-c:v", "libx264", "-pix_fmt", "yuv420p", temp_mp4]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    return VideoFileClip(temp_mp4).set_audio(aud_clip), dur
+
 def build_magazine_video(topic, seg_files, out_mp4):
     tid = topic.get("id", "vid")
     title = topic.get("ta_title", "")
@@ -66,16 +74,16 @@ def build_magazine_video(topic, seg_files, out_mp4):
     for idx, lbl in enumerate(labels):
         raw_jpg = tid + "_raw_" + str(idx) + ".jpg"
         card_png = tid + "_card_" + str(idx) + ".png"
+        step_mp4 = tid + "_step_" + str(idx) + ".mp4"
         q = queries[idx] if idx < len(queries) else lbl
         bq = backups[idx] if idx < len(backups) else q
         ms = musts[idx] if idx < len(musts) else q
         if not fetch_verified_photo(q, bq, ms, raw_jpg, PIXABAY_KEY, GEMINI_KEY):
             raise RuntimeError("Visual QA rejected step " + str(idx + 1) + ": " + ms)
         render_editorial_card(raw_jpg, title, idx + 1, n_steps, lbl, vlines[idx], card_png)
-        cur_a = step_auds[idx]
-        dur = cur_a.duration + 0.12
+        vclip, dur = make_smooth_motion_clip(card_png, step_auds[idx], step_mp4)
         expected_dur += dur
-        clips.append(ImageClip(card_png).set_duration(dur).set_audio(cur_a))
+        clips.append(vclip)
 
     sum_png = tid + "_summary.png"
     render_niche_summary("women_hacks", "ta", title, labels, sum_png)
@@ -90,7 +98,7 @@ def build_magazine_video(topic, seg_files, out_mp4):
 def process_topic(topic, is_live, yt_tok, st, metrics):
     tid = topic.get("id", "vid")
     voice = topic.get("voice", "ta-IN-ValluvarNeural")
-    cta = "இந்த பயனுள்ள தகவலை சேமித்து வைத்து, உங்கள் தோழிகளுடன் பகிர்ந்து கொள்ளுங்கள்!"
+    cta = "இந்த பயனுள்ள ரகசியங்களை சேமித்து வைத்து, உங்கள் தோழிகளுடன் பகிர்ந்து கொள்ளுங்கள்!"
     lines = [topic.get("ta_title", "")] + list(topic.get("voice_lines", list())) + [cta]
     seg_files = asyncio.run(synth_segments(lines, voice, tid))
     out_mp4 = tid + "_final.mp4"
@@ -104,10 +112,10 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "QA BLOCKED: " + msg)
         return
     if not is_live:
-        cap = "TAMIL VERIFIED PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
+        cap = "FINAL POLISHED PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, cap)
         return
-    tags = "#Shorts #TamilTips #TamilWomen #KitchenHacksTamil"
+    tags = "#Shorts #TamilTips #TamilWomen #KitchenSecretsTamil"
     title = topic.get("ta_title", "") + " " + tags
     desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("labels", list())) + "\n\n" + tags
     yt_id = upload_youtube_short(yt_tok, out_mp4, title, desc)
