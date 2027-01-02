@@ -47,6 +47,7 @@ def build_magazine_video(topic, seg_files, out_mp4):
     vlines = topic.get("voice_lines", list())
     queries = topic.get("queries", list())
     backups = topic.get("backups", list())
+    musts = topic.get("must_show", list())
     n_steps = len(labels)
     auds = [AudioFileClip(fn) for fn in seg_files]
     it_a = iter(auds)
@@ -67,7 +68,9 @@ def build_magazine_video(topic, seg_files, out_mp4):
         card_png = tid + "_card_" + str(idx) + ".png"
         q = queries[idx] if idx < len(queries) else lbl
         bq = backups[idx] if idx < len(backups) else q
-        fetch_verified_photo(q, bq, raw_jpg, PIXABAY_KEY, GEMINI_KEY)
+        ms = musts[idx] if idx < len(musts) else q
+        if not fetch_verified_photo(q, bq, ms, raw_jpg, PIXABAY_KEY, GEMINI_KEY):
+            raise RuntimeError("Visual QA rejected step " + str(idx + 1) + ": " + ms)
         render_editorial_card(raw_jpg, title, idx + 1, n_steps, lbl, vlines[idx], card_png)
         cur_a = step_auds[idx]
         dur = cur_a.duration + 0.12
@@ -87,11 +90,15 @@ def build_magazine_video(topic, seg_files, out_mp4):
 def process_topic(topic, is_live, yt_tok, st, metrics):
     tid = topic.get("id", "vid")
     voice = topic.get("voice", "ta-IN-ValluvarNeural")
-    cta = "இந்த பயனுள்ள தகவலை சேமித்து வைத்து, உங்கள் நண்பர்களுடன் பகிர்ந்து கொள்ளுங்கள்!"
+    cta = "இந்த பயனுள்ள தகவலை சேமித்து வைத்து, உங்கள் தோழிகளுடன் பகிர்ந்து கொள்ளுங்கள்!"
     lines = [topic.get("ta_title", "")] + list(topic.get("voice_lines", list())) + [cta]
     seg_files = asyncio.run(synth_segments(lines, voice, tid))
     out_mp4 = tid + "_final.mp4"
-    expected_dur = build_magazine_video(topic, seg_files, out_mp4)
+    try:
+        expected_dur = build_magazine_video(topic, seg_files, out_mp4)
+    except Exception as e:
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "QA BLOCKED (" + tid + "): " + str(e))
+        return
     ok, msg = agent_final_master_check(out_mp4, expected_dur)
     if not ok:
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "QA BLOCKED: " + msg)
@@ -100,7 +107,7 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
         cap = "TAMIL VERIFIED PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, cap)
         return
-    tags = "#Shorts #TamilTips #TamilHacks #TamilReels"
+    tags = "#Shorts #TamilTips #TamilWomen #KitchenHacksTamil"
     title = topic.get("ta_title", "") + " " + tags
     desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("labels", list())) + "\n\n" + tags
     yt_id = upload_youtube_short(yt_tok, out_mp4, title, desc)
@@ -112,7 +119,7 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
     st["runs"] = st.get("runs", 0) + 1
     save_state(st)
     subs, views, likes = metrics.get("subs", 0), metrics.get("views", 0), metrics.get("likes", 0)
-    rep = "LIVE PUBLISHED (TAMIL)\n" + topic.get("ta_title", "") + "\nYT: " + str(yt_id) + " | FB: " + str(fb_id) + "\nSubs: " + str(subs) + " | Views: " + str(views)
+    rep = "LIVE PUBLISHED (TAMIL WOMEN)\n" + topic.get("ta_title", "") + "\nYT: " + str(yt_id) + " | FB: " + str(fb_id) + "\nSubs: " + str(subs) + " | Views: " + str(views)
     send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, rep)
 
 def main():
