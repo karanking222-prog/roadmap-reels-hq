@@ -7,17 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Pick one niche to preview fast, preview_all, or live"
+        description: "Mode: women_hacks (fast preview), preview_all, or live"
         required: false
-        default: "fitness"
+        default: "women_hacks"
         type: choice
         options:
-          - fitness
-          - health
-          - skincare
-          - haircare
-          - ai_tools
-          - finance
+          - women_hacks
           - preview_all
           - live
 
@@ -54,7 +49,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           TG_REELS_TOKEN: ${{ secrets.TG_REELS_TOKEN }}
           TG_REELS_CHAT_ID: ${{ secrets.TG_REELS_CHAT_ID }}
-          PREVIEW_MODE: ${{ github.event.inputs.mode || 'preview_one' }}
+          PREVIEW_MODE: ${{ github.event.inputs.mode || 'women_hacks' }}
         run: python run_agent.py
 
       - name: Save updated state
