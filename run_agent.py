@@ -38,13 +38,13 @@ def get_clean_photo(url, out_jpg):
             return
     except Exception as e:
         print("Photo err:", url, e)
-    Image.new("RGB", (1080, 1080), (204, 78, 56)).save(out_jpg)
+    Image.new("RGB", (1080, 1080), (22, 26, 38)).save(out_jpg)
 
 async def synth_segments(lines, voice, prefix):
     files = list()
     for i, txt in enumerate(lines):
         fn = prefix + "_seg_" + str(i) + ".mp3"
-        comm = edge_tts.Communicate(txt, voice, rate="+10%", pitch="+1Hz")
+        comm = edge_tts.Communicate(txt, voice, rate="+14%", pitch="-2Hz")
         await comm.save(fn)
         files.append(fn)
     return files
@@ -52,7 +52,7 @@ async def synth_segments(lines, voice, prefix):
 def build_magazine_video(topic, seg_files, out_mp4):
     tid = topic.get("id", "vid")
     title = topic.get("ta_title", "")
-    sub = topic.get("subtitle", "Smart daily hacks for busy women")
+    sub = topic.get("subtitle", "பார்த்த உடனே முயற்சி செய்து பாருங்கள்")
     labels = topic.get("labels", list())
     vlines = topic.get("voice_lines", list())
     photos = topic.get("photos", list())
@@ -83,7 +83,7 @@ def build_magazine_video(topic, seg_files, out_mp4):
         clips.append(ImageClip(card_png).set_duration(dur).set_audio(cur_a))
 
     sum_png = tid + "_summary.png"
-    render_niche_summary("women_hacks", "en", title, labels, sum_png)
+    render_niche_summary("women_hacks", "ta", title, labels, sum_png)
     sdur = max(a_cta.duration + 0.6, 3.0)
     expected_dur += sdur
     clips.append(ImageClip(sum_png).set_duration(sdur).set_audio(a_cta))
@@ -94,8 +94,8 @@ def build_magazine_video(topic, seg_files, out_mp4):
 
 def process_topic(topic, is_live, yt_tok, st, metrics):
     tid = topic.get("id", "vid")
-    voice = topic.get("voice", "en-US-JennyNeural")
-    cta = "Save this video for later, and share it with a friend who needs this!"
+    voice = topic.get("voice", "ta-IN-ValluvarNeural")
+    cta = "இந்த பயனுள்ள ரகசியங்களை சேமித்து உங்கள் தோழிகளுடன் பகிர்ந்து கொள்ளுங்கள்."
     lines = [topic.get("ta_title", "")] + list(topic.get("voice_lines", list())) + [cta]
     seg_files = asyncio.run(synth_segments(lines, voice, tid))
     out_mp4 = tid + "_final.mp4"
@@ -105,10 +105,10 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "QA BLOCKED: " + msg)
         return
     if not is_live:
-        cap = "NEW MAGAZINE FORMAT PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
+        cap = "TAMIL STORYTELLER PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, cap)
         return
-    tags = "#Shorts #WomenHacks #KitchenHacks #LifeHacks"
+    tags = "#Shorts #TamilHacks #KitchenSecretsTamil #TamilReels"
     title = topic.get("ta_title", "") + " " + tags
     desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("labels", list())) + "\n\n" + tags
     yt_id = upload_youtube_short(yt_tok, out_mp4, title, desc)
@@ -120,7 +120,7 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
     st["runs"] = st.get("runs", 0) + 1
     save_state(st)
     subs, views, likes = metrics.get("subs", 0), metrics.get("views", 0), metrics.get("likes", 0)
-    rep = "LIVE PUBLISHED (WOMEN HACKS)\n" + topic.get("ta_title", "") + "\nYT: " + str(yt_id) + " | FB: " + str(fb_id) + "\nSubs: " + str(subs) + " | Views: " + str(views)
+    rep = "LIVE PUBLISHED (TAMIL STORYTELLER)\n" + topic.get("ta_title", "") + "\nYT: " + str(yt_id) + " | FB: " + str(fb_id) + "\nSubs: " + str(subs) + " | Views: " + str(views)
     send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, rep)
 
 def main():
