@@ -15,9 +15,9 @@ TAMIL_TOPICS = [
             "காலை உணவில் முட்டை அல்லது முளைகட்டிய பயறு சேர்ப்பது மதியம் வரை சோர்வில்லாமல் வைத்திருக்கும்.",
             "அன்றைய நாளில் முடிக்க வேண்டிய மூன்று முக்கிய வேலைகளை எழுதி வைத்து நாளை தொடங்குங்கள்."
         ],
-        "visual_modes": ["video", "video", "image", "video", "video", "image", "video"],
-        "queries": ["pouring water glass", "morning walk sunlight", "almonds nuts bowl", "meditation breathing", "morning coffee cup", "healthy breakfast plate", "writing notebook planner"],
-        "ai_prompts": ["pouring clear warm water into glass morning light", "person walking park golden sunrise sunlight", "soaked peeled almonds walnuts wooden bowl", "person meditating peaceful morning breath", "steaming coffee cup morning table", "healthy protein breakfast eggs sprouts bowl", "writing daily goals checklist notebook desk"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["pouring water glass", "person walking sunrise park", "almonds nuts healthy", "woman yoga meditation", "coffee cup morning", "healthy breakfast eggs", "person writing notebook"],
+        "ai_prompts": ["drinking glass water", "sunrise walk nature", "walnuts almonds bowl", "breathing meditation", "hot tea cup", "fresh fruit breakfast", "daily planner pen"]
     },
     {
         "id": "fitness_home_fatburn",
@@ -35,9 +35,9 @@ TAMIL_TOPICS = [
             "நாற்பத்தைந்து வினாடிகள் ஜம்பிங் ஜாக்ஸ் செய்வது இதய துடிப்பை உயர்த்தி வளர்சிதை மாற்றத்தை வேகமாக்கும்.",
             "முடிவில் இரண்டு நிமிடம் ஸ்ட்ரெச்சிங் செய்வது தசை வலியை தடுத்து உடலுக்கு புத்துணர்ச்சி தரும்."
         ],
-        "visual_modes": ["video", "video", "video", "video", "video", "video", "video"],
-        "queries": ["jogging warmup fitness", "squats workout exercise", "plank core workout", "pushups workout floor", "lunges fitness workout", "jumping jacks cardio", "stretching yoga mat"],
-        "ai_prompts": ["person light jogging warmup home", "person doing squats exercise mat", "person holding plank core exercise", "person doing pushups home workout", "person doing lunges leg exercise", "person doing jumping jacks cardio", "person stretching after workout mat"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["woman running park", "woman doing squats", "plank workout gym", "man doing pushups", "woman lunges workout", "woman jumping fitness", "woman yoga stretching"],
+        "ai_prompts": ["jogging exercise", "squats fitness", "plank exercise", "pushups fitness", "lunges exercise", "cardio workout", "stretching exercise"]
     },
     {
         "id": "skincare_glass_glow",
@@ -55,9 +55,9 @@ TAMIL_TOPICS = [
             "ஆரஞ்சு, நெல்லிக்காய் போன்ற வைட்டமின் சி பழங்கள் சருமத்தில் கொலாஜன் உற்பத்தியை இயற்கையாக அதிகரிக்கும்.",
             "தினமும் ஏழு முதல் எட்டு மணி நேரம் ஆழ்ந்து தூங்குவதே முகத்தை இளமையாக வைத்திருக்கும் ரகசியம்."
         ],
-        "visual_modes": ["video", "image", "image", "video", "video", "image", "video"],
-        "queries": ["drinking water glass", "aloe vera gel", "yogurt face mask", "applying sunscreen skin", "washing face water", "oranges citrus fruits", "sleeping peacefully bed"],
-        "ai_prompts": ["woman drinking pure water glowing skin", "fresh green aloe vera leaf clear gel macro", "natural turmeric yogurt face pack ceramic bowl", "applying sunscreen lotion glowing skin sunlight", "woman gently washing face clean water", "fresh sliced oranges and green gooseberries", "woman sleeping peacefully soft pillow night"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["woman drinking water", "aloe vera plant", "woman face mask skincare", "applying sunscreen lotion", "woman washing face", "fresh oranges sliced", "woman sleeping bed"],
+        "ai_prompts": ["glass of water", "aloe vera gel", "facial cream mask", "sunscreen skin", "splash water face", "citrus fruits", "peaceful sleep"]
     },
     {
         "id": "haircare_thick_roots",
@@ -75,8 +75,8 @@ TAMIL_TOPICS = [
             "முருங்கைக்கீரை மற்றும் பேரீச்சம்பழம் போன்ற இரும்புச்சத்து உணவுகள் புதிய முடி வளர்ச்சியை வேகமாக தூண்டும்.",
             "மன அழுத்தத்தை குறைக்க தினமும் பத்து நிமிடம் அமைதியாக தியானம் செய்வது முடி ஆரோக்கியத்திற்கு மிக அவசியம்."
         ],
-        "visual_modes": ["image", "image", "image", "video", "video", "image", "video"],
-        "queries": ["coconut oil hair", "fenugreek seeds bowl", "curry leaves fresh", "shower water drops", "brushing long hair", "spinach dates healthy", "meditation calm woman"],
-        "ai_prompts": ["coconut oil bowl with fresh coconut halves herbal", "soaked fenugreek seeds paste wooden bowl herbal", "fresh green curry leaves and Indian gooseberries", "clean cool water splash refreshing", "woman gently combing dry healthy long hair", "fresh green spinach leaves and dates bowl", "calm woman meditating peaceful room"]
+        "visual_modes": ["video"] * 7,
+        "queries": ["coconut oil fresh", "herbal seeds spices", "green herbal leaves", "water splash clean", "woman combing hair", "fresh green spinach", "woman meditating calm"],
+        "ai_prompts": ["coconut oil bowl", "natural grains seeds", "fresh green leaves", "clean water drops", "woman hair care", "healthy green vegetables", "peaceful meditation"]
     }
 ]
