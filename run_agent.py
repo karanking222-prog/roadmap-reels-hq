@@ -10,10 +10,6 @@ from niche_renderers import render_niche_overlay, render_niche_summary
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
 from qa_agents import agent_final_master_check
 
-DOT = chr(46)
-SLASH = chr(47)
-HTTPS = "https:" + SLASH + SLASH
-
 PIXABAY_KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
@@ -23,7 +19,7 @@ FB_PAGE = os.environ.get("FB_PAGE_ID", "").strip()
 FB_TOK = os.environ.get("FB_PAGE_TOKEN", "").strip()
 TG_TOKEN = os.environ.get("TG_REELS_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_REELS_CHAT_ID", "").strip()
-PREVIEW_MODE = os.environ.get("PREVIEW_MODE", "preview_all").strip().lower()
+PREVIEW_MODE = os.environ.get("PREVIEW_MODE", "fitness").strip().lower()
 
 STATE_FILE = "agent_state.json"
 
@@ -126,7 +122,7 @@ def process_topic(topic, slot, is_live, yt_tok, st, metrics):
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "QA BLOCKED (" + tid + "): " + msg)
         return
     if not is_live:
-        cap = "NEW ENGINE PREVIEW [" + topic.get("niche", "").upper() + " | " + lang.upper() + "]\n" + topic.get("ta_title", "") + "\n" + msg
+        cap = "PREVIEW [" + topic.get("niche", "").upper() + " | " + lang.upper() + "]\n" + topic.get("ta_title", "") + "\n" + msg
         send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, cap)
         return
     tags = "#Shorts #AITools #Productivity" if lang == "en" else "#Shorts #TamilHealth #TamilTips"
@@ -151,6 +147,10 @@ def main():
     if PREVIEW_MODE == "preview_all":
         for t in TOPICS:
             process_topic(t, slot, False, "", st, dict())
+        return
+    by_niche = [t for t in TOPICS if t.get("niche") == PREVIEW_MODE]
+    if by_niche:
+        process_topic(next(iter(by_niche)), slot, False, "", st, dict())
         return
     niche = get_niche_for_slot(slot, st.get("niche_scores", dict()))
     used = set(st.get("used_ids", list()))
