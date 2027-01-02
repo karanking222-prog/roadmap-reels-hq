@@ -1,4 +1,4 @@
-import os, json, asyncio, subprocess, requests, edge_tts
+import os, json, asyncio, datetime, subprocess, requests, edge_tts
 from PIL import Image
 from moviepy.editor import AudioFileClip, ImageClip, VideoFileClip, concatenate_videoclips
 from agent_topics import TOPICS
@@ -6,7 +6,10 @@ from agent_visuals import fetch_verified_photo
 from niche_renderers import render_hook_cover, render_editorial_card, render_niche_summary
 from platform_clients import get_yt_token, fetch_yt_metrics, upload_youtube_short, upload_facebook_reel, send_telegram_report
 from qa_agents import agent_final_master_check
+from analytics_agent import infer_subtheme, update_performance_scores, build_daily_telegram_report
+from fact_and_dedup_agent import is_duplicate_topic, register_published_topic, fact_check_topic, generate_fresh_women_topic
 
+GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 PIXABAY_KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
@@ -16,7 +19,7 @@ FB_PAGE = os.environ.get("FB_PAGE_ID", "").strip()
 FB_TOK = os.environ.get("FB_PAGE_TOKEN", "").strip()
 TG_TOKEN = os.environ.get("TG_REELS_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_REELS_CHAT_ID", "").strip()
-PREVIEW_MODE = os.environ.get("PREVIEW_MODE", "women_hacks").strip().lower()
+PREVIEW_MODE = os.environ.get("PREVIEW_MODE", "live").strip().lower()
 
 STATE_FILE = "agent_state.json"
 
@@ -24,7 +27,7 @@ def load_state():
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-    return {"used_ids": list(), "niche_scores": dict(), "recent_videos": list(), "runs": 0}
+    return {"used_ids": list(), "title_hashes": list(), "subtheme_scores": dict(), "recent_videos": list(), "post_history": list(), "runs": 0, "morning_count": 0, "evening_count": 0}
 
 def save_state(st):
     with open(STATE_FILE, "w", encoding="utf-8") as f:
@@ -95,7 +98,25 @@ def build_magazine_video(topic, seg_files, out_mp4):
     final.write_videofile(out_mp4, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", threads=2, logger=None)
     return expected_dur
 
-def process_topic(topic, is_live, yt_tok, st, metrics):
+def select_unique_topic(st, best_sub):
+    avail = [t for t in TOPICS if not is_duplicate_topic(t, st)]
+    if avail:
+        scores = st.get("subtheme_scores", dict())
+        avail.sort(key=lambda t: scores.get(infer_subtheme(t.get("id", "")), 0.0), reverse=True)
+        return next(iter(avail))
+    fresh = generate_fresh_women_topic(st, best_sub, GEMINI_KEY, GROQ_KEY)
+    if fresh and not is_duplicate_topic(fresh, st):
+        return fresh
+    return None
+
+def process_topic(topic, slot, is_live, yt_tok, st, metrics, best_sub, top_vid, insight):
+    if is_live and is_duplicate_topic(topic, st):
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "DUPLICATE BLOCKED: Already posted -> " + topic.get("ta_title", ""))
+        return
+    fact_ok, fact_msg = fact_check_topic(topic, GEMINI_KEY, GROQ_KEY)
+    if not fact_ok:
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "FACT-CHECK BLOCKED (" + topic.get("id", "") + "): " + fact_msg)
+        return
     tid = topic.get("id", "vid")
     voice = topic.get("voice", "ta-IN-ValluvarNeural")
     cta = "இந்த பயனுள்ள ரகசியங்களை சேமித்து வைத்து, உங்கள் தோழிகளுடன் பகிர்ந்து கொள்ளுங்கள்!"
@@ -105,45 +126,44 @@ def process_topic(topic, is_live, yt_tok, st, metrics):
     try:
         expected_dur = build_magazine_video(topic, seg_files, out_mp4)
     except Exception as e:
-        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "QA BLOCKED (" + tid + "): " + str(e))
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "VISUAL QA BLOCKED (" + tid + "): " + str(e))
         return
     ok, msg = agent_final_master_check(out_mp4, expected_dur)
     if not ok:
-        send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "QA BLOCKED: " + msg)
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, "MASTER QA BLOCKED: " + msg)
         return
     if not is_live:
-        cap = "FINAL POLISHED PREVIEW\n" + topic.get("ta_title", "") + "\n" + msg
-        send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, cap)
+        rep = build_daily_telegram_report(st, topic, slot, "PREVIEW", "PREVIEW", metrics, best_sub, top_vid, insight, fact_msg, False)
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, rep)
         return
-    tags = "#Shorts #TamilTips #TamilWomen #KitchenSecretsTamil"
+    tags = "#Shorts #TamilTips #TamilWomen #TamilReels"
     title = topic.get("ta_title", "") + " " + tags
     desc = topic.get("ta_title", "") + "\n\n" + "\n".join(topic.get("labels", list())) + "\n\n" + tags
     yt_id = upload_youtube_short(yt_tok, out_mp4, title, desc)
     fb_id = upload_facebook_reel(FB_PAGE, FB_TOK, out_mp4, desc)
     if yt_id:
-        st.setdefault("recent_videos", list()).append({"video_id": yt_id, "niche": "women_hacks"})
-        st["recent_videos"] = st["recent_videos"][-20:]
-    st.setdefault("used_ids", list()).append(tid)
-    st["runs"] = st.get("runs", 0) + 1
+        st.setdefault("recent_videos", list()).append({"video_id": yt_id, "subtheme": infer_subtheme(tid)})
+        st["recent_videos"] = st["recent_videos"][-25:]
+    register_published_topic(topic, slot, yt_id, fb_id, st)
     save_state(st)
-    subs, views, likes = metrics.get("subs", 0), metrics.get("views", 0), metrics.get("likes", 0)
-    rep = "LIVE PUBLISHED (TAMIL WOMEN)\n" + topic.get("ta_title", "") + "\nYT: " + str(yt_id) + " | FB: " + str(fb_id) + "\nSubs: " + str(subs) + " | Views: " + str(views)
+    rep = build_daily_telegram_report(st, topic, slot, yt_id, fb_id, metrics, best_sub, top_vid, insight, fact_msg, True)
     send_telegram_report(TG_TOKEN, TG_CHAT_ID, out_mp4, rep)
 
 def main():
     st = load_state()
-    if PREVIEW_MODE == "preview_all":
-        for t in TOPICS:
-            process_topic(t, False, "", st, dict())
-        return
-    used = set(st.get("used_ids", list()))
-    pool = [t for t in TOPICS if t.get("id") not in used]
-    if not pool:
-        st["used_ids"] = list()
-        pool = list(TOPICS)
-    chosen = next(iter(pool))
+    ist_now = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
+    slot = "morning" if ist_now.hour < 14 else "evening"
     is_live = PREVIEW_MODE == "live"
-    yt_tok = get_yt_token(YT_ID, YT_SEC, YT_REF) if is_live else ""
-    metrics = fetch_yt_metrics(yt_tok, st) if is_live else dict()
-    process_topic(chosen, is_live, yt_tok, st, metrics)
+    yt_tok = get_yt_token(YT_ID, YT_SEC, YT_REF)
+    metrics = fetch_yt_metrics(yt_tok, st) if yt_tok else dict()
+    best_sub, top_vid, insight = update_performance_scores(yt_tok, st, GEMINI_KEY)
+    if PREVIEW_MODE == "preview_all":
+        for t in TOPICS[:3]:
+            process_topic(t, slot, False, yt_tok, st, metrics, best_sub, top_vid, insight)
+        return
+    chosen = select_unique_topic(st, best_sub)
+    if not chosen:
+        send_telegram_report(TG_TOKEN, TG_CHAT_ID, "", "NO NEW UNIQUE TOPIC AVAILABLE — All topics verified posted, zero duplicates sent.")
+        return
+    process_topic(chosen, slot, is_live, yt_tok, st, metrics, best_sub, top_vid, insight)
 main()
